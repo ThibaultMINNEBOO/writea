@@ -211,6 +211,7 @@ export function WorkspacePage() {
                   <SynonymsPanel
                     key={lookup.id}
                     initialTerm={lookup.term}
+                    initialContext={lookup.context}
                     onPick={(synonym) => editorRef.current?.replaceWordAtCursor(synonym)}
                   />
                 ),
