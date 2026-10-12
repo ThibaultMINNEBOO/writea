@@ -38,7 +38,7 @@ type Props = {
   focusMode: boolean;
   editorRef: Ref<ChapterEditorHandle>;
   comments: QuotedComment[];
-  onLookupWord(word: string): void;
+  onLookupWord(word: string, context: string): void;
   onCommentSelect(id: string): void;
 };
 
