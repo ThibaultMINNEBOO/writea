@@ -36,7 +36,11 @@ const aiAnswer = {
 let users = 0;
 const newSession = () => signUp(`synonymes-${++users}@exemple.fr`);
 
-const suggest = (session: Session, json: unknown) =>
+const suggest = (
+  session: Session,
+  json: unknown,
+  overrides: { SYNONYM_DAILY_LIMIT?: string } = {},
+) =>
   app.request(
     "http://localhost:5173/api/synonyms",
     {
@@ -48,7 +52,7 @@ const suggest = (session: Session, json: unknown) =>
       },
       body: JSON.stringify(json),
     },
-    { ...env, AI: fakeAi },
+    { ...env, AI: fakeAi, ...overrides },
   );
 
 describe("POST /api/synonyms", () => {
@@ -106,6 +110,15 @@ describe("POST /api/synonyms", () => {
     const result = await body<SynonymResponse>(await suggest(session, { word: "regarda" }));
     expect(result).toMatchObject({ source: "thesaurus", fallbackReason: "quota" });
     expect(aiCalls).toBe(2);
+  });
+
+  it("applique la limite par défaut quand SYNONYM_DAILY_LIMIT n'est pas un nombre", async () => {
+    answerWith(aiAnswer);
+    const result = await body<SynonymResponse>(
+      await suggest(await newSession(), { word: "regarda" }, { SYNONYM_DAILY_LIMIT: "abc" }),
+    );
+    expect(result.source).toBe("ai");
+    expect(aiCalls).toBe(1);
   });
 
   it("refuse un mot vide ou trop long", async () => {
