@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { OfflineUnavailable } from "@/features/offline/offline-unavailable";
 import { ContextSuggestions } from "./context-suggestions";
 import { DictionaryResults } from "./dictionary-results";
+import { pickDictionary } from "./pick-dictionary";
 import { type SynonymSuggestions, useDictionary, useSynonyms } from "./queries";
 
 type Props = {
@@ -34,8 +35,10 @@ export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
   const ai = useSynonyms(search.word, search.context);
   const quickDictionary = useDictionary(search.word);
 
-  const dictionary = ai.data?.lemma ? ai.data.dictionary : (quickDictionary.data?.entries ?? []);
+  const dictionary = pickDictionary(search.word, ai.data, quickDictionary.data?.entries ?? []);
   const lemma = ai.data?.lemma;
+  const lemmaDiffers =
+    Boolean(lemma) && lemma?.toLocaleLowerCase("fr") !== search.word.toLocaleLowerCase("fr");
   const aiUnreachable = ai.isError || (!ai.data && ai.fetchStatus === "paused");
   const nothingOffline = aiUnreachable && !quickDictionary.data;
 
@@ -105,20 +108,24 @@ export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
 
           <section className="flex flex-col gap-3">
             <SectionTitle>
-              {lemma && lemma.toLocaleLowerCase("fr") !== search.word.toLocaleLowerCase("fr")
-                ? `Dictionnaire · ${lemma}`
+              {dictionary.lookedUp !== search.word
+                ? `Dictionnaire · ${dictionary.lookedUp}`
                 : "Dictionnaire"}
             </SectionTitle>
             {quickDictionary.isFetching && !quickDictionary.data && (
               <Skeleton className="h-14 w-full" />
             )}
-            {dictionary.length > 0 && <DictionaryResults entries={dictionary} onPick={onPick} />}
-            {dictionary.length === 0 && !quickDictionary.isFetching && !ai.isFetching && (
+            {dictionary.entries.length > 0 && (
+              <DictionaryResults entries={dictionary.entries} onPick={onPick} />
+            )}
+            {dictionary.entries.length === 0 && !quickDictionary.isFetching && !ai.isFetching && (
               <Empty className="border">
                 <EmptyHeader>
                   <EmptyTitle>Aucun résultat dans le dictionnaire</EmptyTitle>
                   <EmptyDescription>
-                    Le dictionnaire ne connaît pas « {search.word} ».
+                    {lemmaDiffers
+                      ? `Le dictionnaire ne connaît ni « ${search.word} » ni « ${lemma} ».`
+                      : `Le dictionnaire ne connaît pas « ${search.word} ».`}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
