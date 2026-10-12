@@ -19,7 +19,8 @@
     "db:migrate:remote": "wrangler d1 migrations apply writea --remote",
     "thesaurus:build": "tsx scripts/import-thesaurus.ts",
     "thesaurus:import:local": "pnpm thesaurus:build && wrangler d1 execute writea --local --file .thesaurus/thesaurus.sql",
-    "thesaurus:import:remote": "pnpm thesaurus:build && wrangler d1 execute writea --remote --file .thesaurus/thesaurus.sql"
+    "thesaurus:import:remote": "pnpm thesaurus:build && wrangler d1 execute writea --remote --file .thesaurus/thesaurus.sql",
+    "synonyms:compare": "tsx scripts/compare-synonym-models.ts"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",
