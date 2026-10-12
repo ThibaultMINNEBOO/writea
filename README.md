@@ -6,7 +6,7 @@ Atelier d'écriture en ligne pour les auteurs francophones : écrire son œuvre 
 
 - **Éditeur Markdown** (CodeMirror 6), typographie soignée, mode focus (`⌘⇧F`), défilement « machine à écrire », raccourcis `⌘B` / `⌘I`.
 - **Typographie française automatique** : un `-` en début de ligne devient un tiret de dialogue `—`, un ` - ` entre deux espaces devient une incise ` — `, et les guillemets `"…"` ou `“…”` deviennent `« … »` avec espaces insécables. Les traits d'union (« peut-être ») sont préservés. Les règles s'appliquent à la frappe, au collage, à la relecture et à l'export.
-- **Synonymes** : placez le curseur sur un mot puis `⌘⇧S`, ou cherchez un terme dans le panneau. Un clic remplace le mot en conservant la majuscule.
+- **Synonymes en contexte** : placez le curseur sur un mot puis `⌘⇧S`. Une IA (Workers AI, modèle Mistral Small 3.1) lit la phrase et propose des synonymes déjà conjugués et accordés, regroupés par nuance, avec leur registre. Le dictionnaire des synonymes complète les suggestions et prend le relais hors ligne, en cas d'indisponibilité ou au-delà de 200 recherches IA par jour et par personne. Un clic remplace le mot en conservant la majuscule.
 - **Sauvegarde automatique** dans le cloud, compteur de mots, objectif par chapitre et mots écrits pendant la session.
 - **Versions** : figez un chapitre, restaurez une version sans rien perdre (l'état courant est conservé automatiquement).
 - **Relecture par lien** : partagez une version figée ; le relecteur, sans compte, surligne un passage et laisse un commentaire. L'auteur traite les retours depuis l'éditeur et peut révoquer le lien. Les passages commentés sont surlignés dans l'éditeur : un clic sur le surlignage ouvre le commentaire, un clic sur la citation d'un commentaire ramène au passage.
@@ -40,6 +40,12 @@ cp apps/api/.dev.vars.example apps/api/.dev.vars
 ```
 
 Renseignez ensuite `BETTER_AUTH_SECRET` (au moins 32 caractères aléatoires, par exemple `openssl rand -base64 32`). `APP_URL` y reste à `http://localhost:5173` : il remplace en local l'URL de production définie dans `wrangler.jsonc`.
+
+Les synonymes en contexte appellent Workers AI même en local : le binding `AI` s'exécute sur le compte Cloudflare connecté (`wrangler login`) et consomme son quota gratuit (10 000 neurones par jour, soit quelques centaines de recherches). Le modèle et la limite quotidienne se règlent dans `apps/api/wrangler.jsonc` (`SYNONYM_MODEL`, `SYNONYM_DAILY_LIMIT`). Pour comparer les modèles candidats sur des phrases types :
+
+```bash
+CLOUDFLARE_ACCOUNT_ID=<id du compte> CLOUDFLARE_API_TOKEN=$(pnpm --filter @writea/api exec wrangler auth token) pnpm --filter @writea/api synonyms:compare
+```
 
 ```bash
 pnpm --filter @writea/api db:migrate:local
@@ -90,7 +96,7 @@ Les tests de l'API s'exécutent dans le runtime Workers (`@cloudflare/vitest-poo
 1. Créez la base : `pnpm --filter @writea/api exec wrangler d1 create writea`, puis reportez le `database_id` dans `apps/api/wrangler.jsonc`.
 2. Remplacez `APP_URL` dans `wrangler.jsonc` par l'URL publique du front (par exemple `https://writea.vercel.app`).
 3. Définissez le secret : `pnpm --filter @writea/api exec wrangler secret put BETTER_AUTH_SECRET`.
-4. Appliquez les migrations : `pnpm --filter @writea/api db:migrate:remote`.
+4. Appliquez les migrations : `pnpm --filter @writea/api db:migrate:remote` (la migration `0001_ai_usage` ajoute la table du quota des synonymes IA ; elle ne modifie aucune table existante).
 5. Importez le thésaurus : `pnpm --filter @writea/api thesaurus:import:remote`.
 6. Déployez : `pnpm --filter @writea/api run deploy`.
 
