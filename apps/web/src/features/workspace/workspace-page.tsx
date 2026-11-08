@@ -37,7 +37,7 @@ export function WorkspacePage() {
   const [focusMode, setFocusMode] = useState(false);
   const tools = useResponsivePanel("writea:tools", "(min-width: 1024px)");
   const [toolTab, setToolTab] = useState<ToolTab>("synonyms");
-  const [lookup, setLookup] = useState({ term: "", id: 0 });
+  const [lookup, setLookup] = useState({ term: "", context: "", id: 0 });
   const editorRef = useRef<ChapterEditorHandle>(null);
   const online = useOnlineStatus();
   const { data: comments } = useChapterComments(chapterId ?? "");
@@ -69,8 +69,8 @@ export function WorkspacePage() {
   }
   const [revision, setRevision] = useState(0);
 
-  function lookupWord(term: string) {
-    setLookup((previous) => ({ term, id: previous.id + 1 }));
+  function lookupWord(term: string, context: string) {
+    setLookup((previous) => ({ term, context, id: previous.id + 1 }));
     setToolTab("synonyms");
     tools.setOpen(true);
   }
@@ -211,6 +211,7 @@ export function WorkspacePage() {
                   <SynonymsPanel
                     key={lookup.id}
                     initialTerm={lookup.term}
+                    initialContext={lookup.context}
                     onPick={(synonym) => editorRef.current?.replaceWordAtCursor(synonym)}
                   />
                 ),

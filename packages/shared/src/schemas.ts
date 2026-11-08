@@ -46,6 +46,11 @@ export const commentUpdate = z.object({ resolved: z.boolean() });
 
 export const thesaurusQuery = z.object({ q: z.string().trim().min(1).max(60) });
 
+export const synonymRequest = z.object({
+  word: z.string().trim().min(1).max(60),
+  context: z.string().max(600).default(""),
+});
+
 export type WorkInput = z.infer<typeof workInput>;
 export type ChapterUpdate = z.infer<typeof chapterUpdate>;
 export type CommentCreate = z.infer<typeof commentCreate>;

@@ -9,10 +9,12 @@ export default defineConfig(async () => {
     plugins: [
       cloudflareTest({
         wrangler: { configPath: "./wrangler.jsonc" },
+        remoteBindings: false,
         miniflare: {
           bindings: {
             TEST_MIGRATIONS: migrations,
             BETTER_AUTH_SECRET: "test-secret-with-at-least-32-characters",
+            SYNONYM_DAILY_LIMIT: "2",
           },
         },
       }),

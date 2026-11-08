@@ -1,5 +1,5 @@
 import { LinkIcon, MessageSquarePlusIcon, MessageSquareTextIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { type PointerEvent, useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { Logo } from "@/components/logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -14,9 +14,11 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeToggle } from "@/features/theme/theme-toggle";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { coverClass, initials } from "@/lib/cover";
 import { formatDate, pluralize } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { commentButtonPlacement } from "./comment-button-placement";
 import { CommentDialog, type CommentDraft } from "./comment-dialog";
 import { ManuscriptView, type TextSelection } from "./manuscript-view";
 import { useSharedVersion } from "./queries";
@@ -39,6 +41,7 @@ export function ReviewPage() {
   const { token = "" } = useParams();
   const { data, isPending, isError } = useSharedVersion(token);
   const [selection, setSelection] = useState<TextSelection | null>(null);
+  const touchScreen = useMediaQuery("(pointer: coarse)");
   const [draft, setDraft] = useState<CommentDraft | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -51,6 +54,16 @@ export function ReviewPage() {
       })) ?? [],
     [data?.comments],
   );
+
+  const placement = selection
+    ? commentButtonPlacement(selection.rect, window.scrollY, touchScreen)
+    : null;
+
+  /** Opens the dialog on press: on touch screens the tap would otherwise clear the selection. */
+  function commentSelection(event: PointerEvent<HTMLButtonElement>, current: CommentDraft) {
+    event.preventDefault();
+    openDraft(current);
+  }
 
   function openDraft(next: CommentDraft) {
     setDraft(next);
@@ -173,20 +186,31 @@ export function ReviewPage() {
         </div>
       </div>
 
-      {selection && (
+      {selection && placement?.mode === "floating" && (
         <Button
           size="sm"
           className="absolute z-20 -translate-x-1/2 shadow-lg"
-          style={{
-            top: selection.rect.top + window.scrollY - 44,
-            left: selection.rect.left + selection.rect.width / 2,
-          }}
-          onMouseDown={(event) => event.preventDefault()}
+          style={{ top: placement.top, left: placement.left }}
+          onPointerDown={(event) => commentSelection(event, selection)}
           onClick={() => openDraft(selection)}
         >
           <MessageSquarePlusIcon data-icon="inline-start" />
           Commenter
         </Button>
+      )}
+
+      {selection && placement?.mode === "docked" && (
+        <div className="fixed inset-x-0 bottom-0 z-20 flex justify-center px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <Button
+            size="lg"
+            className="w-full max-w-sm shadow-lg"
+            onPointerDown={(event) => commentSelection(event, selection)}
+            onClick={() => openDraft(selection)}
+          >
+            <MessageSquarePlusIcon data-icon="inline-start" />
+            Commenter la sélection
+          </Button>
+        </div>
       )}
 
       <CommentDialog token={token} draft={draft} onClose={() => setDraft(null)} />

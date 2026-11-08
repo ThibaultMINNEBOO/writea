@@ -8,6 +8,7 @@ import { withContext } from "./middleware/context";
 import { chaptersRoutes } from "./routes/chapters";
 import { reviewRoutes } from "./routes/review";
 import { chapterCommentsRoutes, commentsRoutes, versionSharingRoutes } from "./routes/sharing";
+import { synonymsRoutes } from "./routes/synonyms";
 import { thesaurusRoutes } from "./routes/thesaurus";
 import { chapterVersionsRoutes, versionsRoutes } from "./routes/versions";
 import { worksRoutes } from "./routes/works";
@@ -26,7 +27,8 @@ const app = new Hono<AppEnv>()
   .route("/versions", versionSharingRoutes)
   .route("/comments", commentsRoutes)
   .route("/review", reviewRoutes)
-  .route("/thesaurus", thesaurusRoutes);
+  .route("/thesaurus", thesaurusRoutes)
+  .route("/synonyms", synonymsRoutes);
 
 app.onError((err, c) => {
   if (err instanceof HTTPException) return c.json({ error: err.message }, err.status);

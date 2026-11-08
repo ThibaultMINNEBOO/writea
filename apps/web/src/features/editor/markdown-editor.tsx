@@ -5,6 +5,7 @@ import { locateQuote } from "@writea/shared/locate";
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { commentMarks, findCommentRange, flashRange, setCommentRanges } from "./comment-marks";
 import { formattingKeymap, typewriterScrolling, writingSetup } from "./extensions";
+import { wordContext } from "./word-context";
 
 export type WordTarget = { from: number; to: number; text: string };
 
@@ -23,7 +24,7 @@ type Props = {
   initialValue: string;
   typewriter: boolean;
   onChange(value: string): void;
-  onLookupWord(word: string): void;
+  onLookupWord(word: string, context: string): void;
   comments: QuotedComment[];
   onCommentSelect(id: string): void;
   ref?: Ref<MarkdownEditorHandle>;
@@ -126,7 +127,10 @@ export function MarkdownEditor({
               key: "Mod-Shift-s",
               run: (target) => {
                 const word = wordAtCursor(target);
-                callbacks.current.onLookupWord(word?.text ?? "");
+                const lookup = word
+                  ? wordContext(target.state.doc.toString(), word.from, word.to)
+                  : { word: "", context: "" };
+                callbacks.current.onLookupWord(lookup.word, lookup.context);
                 return true;
               },
             },
