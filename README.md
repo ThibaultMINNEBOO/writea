@@ -19,7 +19,7 @@ Atelier d'écriture en ligne pour les auteurs francophones : écrire son œuvre 
 
 ```
 apps/api       API Hono sur Cloudflare Workers, D1 + Drizzle ORM, Better Auth
-apps/web       SPA React (Vite) + shadcn/ui, thème tweakcn « Vintage Paper », icônes Lucide, polices Fraunces / Figtree / Literata, hébergée sur Vercel
+apps/web       SPA React (Vite) + shadcn/ui, identité « manuscrit enluminé » (thèmes sombre et parchemin, polices Cinzel et Spectral), icônes Lucide, hébergée sur Vercel
 packages/shared  Typographie, comptage de mots, rendu Markdown et schémas zod partagés
 ```
 
