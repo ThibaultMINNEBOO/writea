@@ -27,8 +27,8 @@ export default defineConfig({
         scope: "/",
         display: "standalone",
         orientation: "any",
-        theme_color: "#1a0f0a",
-        background_color: "#1a0f0a",
+        theme_color: "#17382f",
+        background_color: "#17382f",
         categories: ["productivity", "books"],
         icons: [
           { src: "pwa-64x64.png", sizes: "64x64", type: "image/png" },

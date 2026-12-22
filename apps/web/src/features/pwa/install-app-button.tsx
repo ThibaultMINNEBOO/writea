@@ -106,7 +106,7 @@ export function InstallAppButton({ className }: { className?: string }) {
           <ol className="border-y">
             {steps.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-4 py-3 not-last:border-b">
-                <Icon aria-hidden className="size-5 shrink-0 text-gilt" />
+                <Icon aria-hidden className="size-5 shrink-0 text-primary" />
                 {text}
               </li>
             ))}

@@ -10,7 +10,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="input-group"
       role="group"
       className={cn(
-        "flex w-full min-w-0 items-center rounded-md border border-input bg-card transition-colors duration-300 hover:border-gilt has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-ring",
+        "flex w-full min-w-0 items-center rounded-lg border border-input bg-popover transition-colors duration-150 hover:border-foreground has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-1 has-[[data-slot=input-group-control]:focus-visible]:ring-ring",
         className,
       )}
       {...props}
@@ -30,7 +30,7 @@ function InputGroupButton({
       type={type}
       variant={variant}
       size={size}
-      className={cn("mr-0.5 text-gilt", className)}
+      className={cn("mr-0.5 text-primary", className)}
       {...props}
     />
   );

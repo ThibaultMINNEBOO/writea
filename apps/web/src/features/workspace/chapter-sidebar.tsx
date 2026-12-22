@@ -15,8 +15,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVerticalIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import type { CSSProperties } from "react";
+import { CheckIcon, GripVerticalIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { NavLink, useNavigate } from "react-router";
 import {
   AlertDialog,
@@ -29,12 +28,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import type { ChapterSummary, WorkDetail } from "@/lib/api";
 import { formatNumber, pluralize, quoted } from "@/lib/format";
-import { toRoman } from "@/lib/numerals";
 import { cn } from "@/lib/utils";
 import { useCreateChapter, useDeleteChapter, useReorderChapters } from "./queries";
 
@@ -68,36 +65,41 @@ function SortableChapter({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        "group flex items-center rounded-md border border-transparent transition-colors duration-300 hover:bg-accent",
-        active && "border-gilt bg-primary/10 shadow-glow",
+        "group flex items-center rounded-lg transition-colors duration-150 hover:bg-accent",
+        active && "text-primary",
         isDragging && "relative z-10 bg-accent",
       )}
     >
       <NavLink
         to={`/oeuvres/${workId}/chapitres/${chapter.id}`}
         onClick={onNavigate}
-        className="flex min-h-12 min-w-0 flex-1 items-baseline gap-3 rounded-md py-2 pl-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-12 min-w-0 flex-1 items-baseline gap-3 rounded-lg py-2 pl-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span
           className={cn(
-            "w-(--numeral-width) shrink-0 text-right font-heading text-sm",
-            active ? "font-bold text-foreground" : "text-gilt",
+            "min-w-4 shrink-0 text-right text-[15px] tabular-nums",
+            !active && "text-muted-foreground",
           )}
         >
-          <span aria-hidden>{toRoman(number)}</span>
+          <span aria-hidden>{number}</span>
           <span className="sr-only">Chapitre {number}</span>
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className={cn("truncate text-base leading-snug", active && "font-semibold")}>
+          <span className={cn("truncate text-[15px] leading-snug", active && "font-semibold")}>
             {chapter.title}
           </span>
-          <span className="flex items-center gap-2 text-[13px] text-muted-foreground">
+          <span className="flex items-center gap-2 text-[13px] text-muted-foreground tabular-nums">
             <span className="truncate">
               {chapter.wordGoal
                 ? `${formatNumber(chapter.wordCount)} / ${pluralize(chapter.wordGoal, "mot")}`
                 : pluralize(chapter.wordCount, "mot")}
             </span>
-            {goalReached && <Badge variant="rare">Atteint</Badge>}
+            {goalReached && (
+              <>
+                <CheckIcon aria-hidden className="size-3.5 shrink-0 text-primary" />
+                <span className="sr-only">Objectif atteint</span>
+              </>
+            )}
           </span>
         </span>
       </NavLink>
@@ -157,10 +159,6 @@ export function ChapterSidebar({ work, activeId, className, onNavigate }: Props)
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-  const longestNumeral = Math.max(2, ...work.chapters.map((_, index) => toRoman(index + 1).length));
-  const numeralColumn: CSSProperties & { "--numeral-width": string } = {
-    "--numeral-width": `${longestNumeral * 0.6}rem`,
-  };
   const totalWords = work.chapters.reduce((sum, chapter) => sum + chapter.wordCount, 0);
 
   function handleDragEnd({ active, over }: DragEndEvent) {
@@ -190,16 +188,10 @@ export function ChapterSidebar({ work, activeId, className, onNavigate }: Props)
   }
 
   return (
-    <aside
-      aria-label="Chapitres"
-      className={cn(
-        "flex h-full w-72 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground",
-        className,
-      )}
-    >
-      <div className="flex items-end justify-between gap-2 px-4 pt-4 pb-3">
+    <aside aria-label="Chapitres" className={cn("flex h-full w-64 shrink-0 flex-col", className)}>
+      <div className="flex items-end justify-between gap-2 px-4 pt-2 pb-3">
         <div>
-          <h2 className="font-heading text-base leading-snug font-semibold">Chapitres</h2>
+          <h2 className="text-base leading-snug font-semibold">Chapitres</h2>
           <p className="text-[13px] text-muted-foreground">
             {pluralize(totalWords, "mot")} au total
           </p>
@@ -217,7 +209,7 @@ export function ChapterSidebar({ work, activeId, className, onNavigate }: Props)
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={work.chapters} strategy={verticalListSortingStrategy}>
-            <ol className="flex flex-col gap-1 p-2" style={numeralColumn}>
+            <ol className="flex flex-col gap-1 px-2 pb-4">
               {work.chapters.map((chapter, index) => (
                 <SortableChapter
                   key={chapter.id}

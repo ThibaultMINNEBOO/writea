@@ -31,12 +31,12 @@ export function PassageBar({ quote, onExpand, onClear, onComment }: Props) {
   return (
     <section
       aria-label="Passage choisi"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-gilt bg-card px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg"
+      className="frame fixed inset-x-0 bottom-0 z-20 rounded-t-2xl px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg"
     >
       <div className="mx-auto flex max-w-lg flex-col gap-3">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1" aria-live="polite">
-            <p className="line-clamp-2 leading-snug italic">{quoted(quote)}</p>
+            <p className="line-clamp-2 font-serif text-lg leading-snug italic">{quoted(quote)}</p>
             <p className="text-[13px] text-muted-foreground">{hintFor(quote)}</p>
           </div>
           <Button variant="ghost" size="icon" aria-label="Effacer le passage" onClick={onClear}>

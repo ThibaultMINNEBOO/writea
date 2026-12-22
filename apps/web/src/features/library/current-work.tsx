@@ -1,34 +1,54 @@
 import { Link } from "react-router";
-import { Lettrine } from "@/components/lettrine";
+import { BookSpine } from "@/components/book-spine";
 import { Button } from "@/components/ui/button";
+import { useChapter, useWork } from "@/features/workspace/queries";
 import type { WorkSummary } from "@/lib/api";
-import { formatRelative, pluralize } from "@/lib/format";
+import { formatRelative, pluralize, quoted } from "@/lib/format";
+import { lastSentence, latestChapter } from "./resume";
 import { WorkActions } from "./work-actions";
 
-export function CurrentWork({ work }: { work: WorkSummary }) {
+function LastSentence({ chapterId }: { chapterId: string }) {
+  const { data: chapter } = useChapter(chapterId);
+  const sentence = chapter && lastSentence(chapter.content);
+  if (!sentence) return null;
+
   return (
-    <article className="mt-8 flex flex-col gap-5 rounded-md border border-t-2 border-t-gilt bg-card p-5 shadow-sm sm:flex-row sm:gap-8 sm:p-8">
-      <Lettrine text={work.title} className="size-20 text-4xl sm:h-48 sm:w-36 sm:text-7xl" />
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <blockquote className="line-clamp-4 max-w-[34em] font-serif text-xl leading-relaxed break-words italic sm:text-2xl sm:leading-relaxed">
+      {sentence}
+    </blockquote>
+  );
+}
+
+export function CurrentWork({ work }: { work: WorkSummary }) {
+  const { data: detail } = useWork(work.id);
+  const chapter = detail && latestChapter(detail.chapters);
+
+  return (
+    <article className="paper flex flex-col gap-8 rounded-2xl p-6 sm:p-10 lg:p-14">
+      <div className="flex flex-col gap-3">
         <div className="flex items-start gap-3">
-          <h2 className="min-w-0 flex-1 font-heading text-2xl leading-tight font-semibold break-words sm:text-[32px]">
+          <h2 className="min-w-0 flex-1 font-heading text-4xl leading-[1.08] text-balance break-words sm:text-5xl lg:text-6xl">
             {work.title}
           </h2>
           <WorkActions work={work} />
         </div>
-        <p className="text-lg text-muted-foreground italic">
+        <p className="text-muted-foreground">
           {work.subtitle ? `${work.subtitle}, ` : ""}par {work.author}
         </p>
         <p className="text-muted-foreground">
           {pluralize(work.chapterCount, "chapitre")}, {pluralize(work.wordCount, "mot")}. Modifiée{" "}
           {formatRelative(work.updatedAt)}.
         </p>
-        <div className="mt-auto pt-4">
-          <Button size="lg" className="w-full sm:w-auto" asChild>
-            <Link to={`/oeuvres/${work.id}`}>Reprendre l'écriture</Link>
-          </Button>
-        </div>
       </div>
+      {chapter && <LastSentence chapterId={chapter.id} />}
+      <Button size="lg" className="max-w-full self-start" asChild>
+        <Link to={`/oeuvres/${work.id}${chapter ? `/chapitres/${chapter.id}` : ""}`}>
+          <span className="truncate">
+            {chapter ? `Reprendre ${quoted(chapter.title)}` : "Reprendre l'écriture"}
+          </span>
+        </Link>
+      </Button>
+      {detail && <BookSpine workId={work.id} chapters={detail.chapters} currentId={chapter?.id} />}
     </article>
   );
 }

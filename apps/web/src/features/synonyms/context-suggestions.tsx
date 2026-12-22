@@ -13,11 +13,11 @@ export function ContextSuggestions({ suggestions, onPick }: Props) {
         </p>
       )}
       {suggestions.groups.map((group) => (
-        <section key={group.label} className="flex flex-col gap-2">
+        <section key={group.label} className="flex flex-col gap-1">
           {group.label && (
             <h4 className="text-[15px] font-semibold first-letter:uppercase">{group.label}</h4>
           )}
-          <ul className="flex flex-wrap gap-2">
+          <ul className="flex flex-wrap gap-x-4">
             {group.suggestions.map((suggestion) => (
               <li key={suggestion.text}>
                 <Button

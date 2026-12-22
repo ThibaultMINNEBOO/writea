@@ -10,7 +10,6 @@ import { Spinner } from "@/components/ui/spinner";
 import { useUpdateChapter } from "@/features/workspace/queries";
 import type { Chapter } from "@/lib/api";
 import { formatNumber, pluralize, quoted } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import type { SaveStatus } from "./use-autosave";
 
 type Props = {
@@ -35,7 +34,7 @@ function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry(): voi
   if (status === "local") {
     return (
       <span
-        className="flex items-center gap-1.5 text-gilt"
+        className="flex items-center gap-1.5 text-foreground"
         title="Le texte sera envoyé au serveur dès le retour du réseau."
       >
         <HardDriveDownloadIcon aria-hidden className="size-3.5" />
@@ -46,7 +45,7 @@ function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry(): voi
   if (status === "saved") {
     return (
       <span className="flex items-center gap-1.5">
-        <CircleCheckIcon aria-hidden className="size-3.5 text-success" />
+        <CircleCheckIcon aria-hidden className="size-3.5" />
         Enregistré
       </span>
     );
@@ -95,12 +94,7 @@ export function ChapterStatusBar({
   }
 
   return (
-    <footer
-      className={cn(
-        "@container flex min-h-11 shrink-0 items-center gap-x-5 overflow-hidden border-t bg-card px-4 text-sm whitespace-nowrap text-muted-foreground",
-        subdued && "border-transparent bg-transparent",
-      )}
-    >
+    <footer className="@container flex min-h-11 items-center gap-x-5 overflow-hidden px-4 pb-[env(safe-area-inset-bottom)] text-sm whitespace-nowrap text-muted-foreground tabular-nums">
       <span className="font-medium text-foreground">{pluralize(wordCount, "mot")}</span>
       {!subdued && sessionWords !== 0 && (
         <span className="hidden @2xl:inline">

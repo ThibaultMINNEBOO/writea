@@ -39,7 +39,7 @@ export function ShareControls({ chapterId, version }: Props) {
   const token = version.shareToken;
   return (
     <div className="flex flex-wrap gap-2">
-      <Button variant="secondary" size="xs" onClick={() => copyLink(token)}>
+      <Button variant="outline" size="xs" onClick={() => copyLink(token)}>
         <CopyIcon aria-hidden />
         Copier le lien
       </Button>

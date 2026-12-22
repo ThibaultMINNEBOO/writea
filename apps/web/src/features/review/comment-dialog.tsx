@@ -59,7 +59,9 @@ export function CommentDialog({ token, draft, onClose, onSent }: Props) {
             <DialogTitle>{draft?.quote ? "Commenter ce passage" : "Remarque générale"}</DialogTitle>
             <DialogDescription>
               {draft?.quote ? (
-                <span className="line-clamp-3 italic">{quoted(draft.quote)}</span>
+                <span className="line-clamp-3 font-serif text-lg leading-snug italic">
+                  {quoted(draft.quote)}
+                </span>
               ) : (
                 "Votre remarque porte sur l'ensemble du chapitre."
               )}

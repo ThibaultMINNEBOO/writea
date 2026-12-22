@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
@@ -23,7 +23,7 @@ const fallbackMessages: Record<NonNullable<SynonymSuggestions["fallbackReason"]>
 };
 
 function SectionTitle({ children }: { children: string }) {
-  return <h3 className="font-heading text-base leading-snug font-semibold">{children}</h3>;
+  return <h3 className="text-[15px] leading-snug font-semibold">{children}</h3>;
 }
 
 export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
@@ -39,13 +39,19 @@ export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
   const aiUnreachable = ai.isError || (!ai.data && ai.fetchStatus === "paused");
   const nothingOffline = aiUnreachable && !quickDictionary.data;
 
+  const sectionRef = useRef<HTMLElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a lookup from the text mounts a new panel
+  useEffect(() => {
+    if (initialTerm) sectionRef.current?.scrollIntoView({ block: "start" });
+  }, []);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSearch({ word: input.trim(), context: "" });
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <section ref={sectionRef} aria-label="Synonymes" className="flex scroll-mt-5 flex-col gap-4">
       <form onSubmit={handleSubmit}>
         <Field>
           <FieldLabel htmlFor="synonym-term">Synonymes d'un mot</FieldLabel>
@@ -77,7 +83,7 @@ export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
       )}
 
       {search.word && !nothingOffline && (
-        <div className="flex min-h-0 flex-col gap-6 overflow-y-auto pb-4">
+        <div className="flex flex-col gap-6">
           <section className="flex flex-col gap-3">
             <SectionTitle>
               {search.context ? "Dans votre phrase" : "Suggestions de l'IA"}
@@ -131,6 +137,6 @@ export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
           </section>
         </div>
       )}
-    </div>
+    </section>
   );
 }

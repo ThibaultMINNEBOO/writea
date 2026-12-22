@@ -31,7 +31,7 @@ function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         className={cn(
-          "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-44 overflow-x-hidden overflow-y-auto rounded-xl border border-gilt/40 bg-popover p-1.5 text-popover-foreground shadow-md duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+          "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-44 overflow-x-hidden overflow-y-auto rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-md duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
           className,
         )}
         {...props}
@@ -77,7 +77,7 @@ function DropdownMenuCheckboxItem({
       {...props}
     >
       {children}
-      <DropdownMenuPrimitive.ItemIndicator className="absolute right-3 text-gilt">
+      <DropdownMenuPrimitive.ItemIndicator className="absolute right-3 text-primary">
         <CheckIcon aria-hidden />
       </DropdownMenuPrimitive.ItemIndicator>
     </DropdownMenuPrimitive.CheckboxItem>
@@ -102,7 +102,7 @@ function DropdownMenuRadioItem({
       {...props}
     >
       {children}
-      <DropdownMenuPrimitive.ItemIndicator className="absolute right-3 text-gilt">
+      <DropdownMenuPrimitive.ItemIndicator className="absolute right-3 text-primary">
         <CheckIcon aria-hidden />
       </DropdownMenuPrimitive.ItemIndicator>
     </DropdownMenuPrimitive.RadioItem>

@@ -10,17 +10,17 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={resolvedTheme === "light" ? "light" : "dark"}
       className="font-sans!"
       icons={{
-        success: <CircleCheckIcon aria-hidden className="size-4 text-success" />,
-        info: <InfoIcon aria-hidden className="size-4 text-gilt" />,
-        warning: <TriangleAlertIcon aria-hidden className="size-4 text-gilt" />,
+        success: <CircleCheckIcon aria-hidden className="size-4 text-primary" />,
+        info: <InfoIcon aria-hidden className="size-4 text-primary" />,
+        warning: <TriangleAlertIcon aria-hidden className="size-4 text-remark" />,
         error: <OctagonXIcon aria-hidden className="size-4 text-destructive" />,
       }}
       style={
         {
           "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
+          "--normal-text": "var(--foreground)",
           "--normal-border": "var(--border)",
-          "--border-radius": "6px",
+          "--border-radius": "10px",
         } as React.CSSProperties
       }
       toastOptions={{

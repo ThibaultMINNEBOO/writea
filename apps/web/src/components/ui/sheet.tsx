@@ -27,7 +27,7 @@ function SheetContent({
         data-side={side}
         aria-describedby={undefined}
         className={cn(
-          "fixed inset-y-0 z-50 flex h-full w-[min(22rem,calc(100%-3rem))] flex-col gap-4 bg-popover text-popover-foreground shadow-lg duration-200 data-[side=left]:left-0 data-[side=left]:border-r data-[side=right]:right-0 data-[side=right]:border-l data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+          "fixed inset-y-0 z-50 flex h-full w-[min(22rem,calc(100%-3rem))] flex-col gap-4 bg-background text-foreground shadow-lg duration-200 data-[side=left]:left-0 data-[side=right]:right-0 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
           className,
         )}
         {...props}
@@ -54,7 +54,7 @@ function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPr
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("font-heading text-base font-semibold", className)}
+      className={cn("text-base font-semibold", className)}
       {...props}
     />
   );

@@ -72,9 +72,9 @@ export function AuthPage({ mode }: { mode: Mode }) {
   }
 
   return (
-    <div className="grid min-h-svh lg:grid-cols-[3fr_2fr]">
+    <div className="frame grid min-h-svh lg:grid-cols-[3fr_2fr]">
       <AuthShowcase />
-      <div className="flex flex-col px-4 pb-10 sm:px-8">
+      <div className="paper flex flex-col px-5 pb-10 sm:px-8 lg:my-3 lg:mr-3 lg:rounded-2xl">
         <header className="flex h-16 items-center gap-2">
           <Logo linked={false} className="lg:hidden" />
           <div className="ml-auto flex items-center gap-2">
@@ -83,8 +83,8 @@ export function AuthPage({ mode }: { mode: Mode }) {
           </div>
         </header>
         <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-8 pt-10 lg:justify-center lg:pt-0">
-          <div className="rule-double flex flex-col gap-2 pb-5">
-            <h1 className="font-heading text-[28px] leading-tight font-bold">{text.title}</h1>
+          <div className="flex flex-col gap-3">
+            <h1 className="font-heading text-4xl leading-tight">{text.title}</h1>
             <p className="text-muted-foreground">{text.description}</p>
           </div>
           <form onSubmit={handleSubmit} className="flex flex-col gap-6">
@@ -124,7 +124,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
             {text.switchLabel}{" "}
             <Link
               to={text.switchLink.to}
-              className="inline-flex min-h-11 items-center text-gilt underline underline-offset-4 hover:text-foreground"
+              className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 hover:text-foreground"
             >
               {text.switchLink.label}
             </Link>

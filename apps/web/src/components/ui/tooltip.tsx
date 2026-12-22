@@ -37,13 +37,13 @@ function TooltipContent({
         data-slot="tooltip-content"
         sideOffset={sideOffset}
         className={cn(
-          "z-50 w-fit max-w-[260px] rounded-md border border-gilt/40 bg-elevated px-3.5 py-2 text-xs text-foreground data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0",
+          "z-50 w-fit max-w-[260px] rounded-md bg-foreground px-3 py-1.5 text-[13px] text-background data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0",
           className,
         )}
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="fill-elevated" width={12} height={6} />
+        <TooltipPrimitive.Arrow className="fill-foreground" width={12} height={6} />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   );

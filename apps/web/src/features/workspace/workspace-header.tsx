@@ -118,7 +118,7 @@ export function WorkspaceHeader({
   onEnterFocus,
 }: Props) {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-1 border-b bg-card px-1 sm:px-2">
+    <header className="flex h-14 shrink-0 items-center gap-1 px-1 sm:px-2">
       <WithTooltip label="Bibliothèque">
         <Button variant="ghost" size="icon-sm" asChild>
           <Link to="/" aria-label="Retour à la bibliothèque">
@@ -136,7 +136,7 @@ export function WorkspaceHeader({
           <PanelLeftIcon aria-hidden />
         </Toggle>
       </WithTooltip>
-      <h1 className="min-w-0 truncate px-2 font-heading text-base font-semibold">{title}</h1>
+      <h1 className="min-w-0 truncate px-2 text-base font-semibold">{title}</h1>
       <div className="ml-auto flex shrink-0 items-center gap-1">
         <OfflineBadge />
         <div className="hidden items-center gap-1 md:flex">
@@ -165,12 +165,12 @@ export function WorkspaceHeader({
           onEnterFocus={onEnterFocus}
         />
         <UserMenu />
-        <WithTooltip label={toolsOpen ? "Masquer les outils" : "Synonymes, versions, relecture"}>
+        <WithTooltip label={toolsOpen ? "Masquer la marge" : "Synonymes, remarques et versions"}>
           <Toggle
             size="sm"
             pressed={toolsOpen}
             onPressedChange={onToggleTools}
-            aria-label="Outils d'écriture"
+            aria-label="Marge du chapitre"
           >
             <PanelRightIcon aria-hidden />
           </Toggle>

@@ -14,13 +14,16 @@ import { useChapterComments, useResolveComment } from "./queries";
 
 type Filter = "open" | "all";
 
+/** A new object for every selection, so choosing the same remark again brings it back into view. */
+export type ActiveComment = { id: string };
+
 type Props = {
   chapterId: string;
-  activeId: string | null;
+  active: ActiveComment | null;
   onReveal(id: string): void;
 };
 
-export function ReviewsPanel({ chapterId, activeId, onReveal }: Props) {
+export function ReviewsPanel({ chapterId, active, onReveal }: Props) {
   const {
     data: comments,
     isPending,
@@ -34,25 +37,32 @@ export function ReviewsPanel({ chapterId, activeId, onReveal }: Props) {
   const visible = comments?.filter((comment) => filter === "all" || !comment.resolvedAt) ?? [];
 
   useEffect(() => {
-    if (activeId)
+    if (active)
       document
-        .getElementById(`comment-${activeId}`)
+        .getElementById(`comment-${active.id}`)
         ?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
-  }, [activeId]);
+  }, [active]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
-        aria-label="Commentaires affichés"
-        value={filter}
-        onValueChange={(value) => (value === "open" || value === "all") && setFilter(value)}
-      >
-        <ToggleGroupItem value="open">À traiter</ToggleGroupItem>
-        <ToggleGroupItem value="all">Tous</ToggleGroupItem>
-      </ToggleGroup>
+    <section aria-labelledby="remarks-title" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="remarks-title" className="text-[15px] font-semibold text-remark">
+          Remarques de lecture
+        </h2>
+        {comments && comments.length > 0 && (
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            aria-label="Commentaires affichés"
+            value={filter}
+            onValueChange={(value) => (value === "open" || value === "all") && setFilter(value)}
+          >
+            <ToggleGroupItem value="open">À traiter</ToggleGroupItem>
+            <ToggleGroupItem value="all">Tous</ToggleGroupItem>
+          </ToggleGroup>
+        )}
+      </div>
 
       {!comments && fetchStatus === "paused" && (
         <OfflineUnavailable title="Relectures indisponibles hors ligne" />
@@ -86,14 +96,14 @@ export function ReviewsPanel({ chapterId, activeId, onReveal }: Props) {
       )}
 
       {visible.length > 0 && (
-        <ol className="flex min-h-0 flex-col overflow-y-auto border-t pb-4">
+        <ol className="flex flex-col gap-1 border-t pt-1">
           {visible.map((comment) => (
             <li
               key={comment.id}
               id={`comment-${comment.id}`}
               className={cn(
-                "flex flex-col gap-2 border-b px-2 py-4",
-                activeId === comment.id && "rounded-md border border-gilt bg-primary/10",
+                "-mx-3 flex scroll-my-5 flex-col gap-2 rounded-lg px-3 py-4",
+                active?.id === comment.id && "bg-remark-soft",
               )}
             >
               <p className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -104,7 +114,7 @@ export function ReviewsPanel({ chapterId, activeId, onReveal }: Props) {
               </p>
               {comment.quote &&
                 (comment.resolvedAt ? (
-                  <blockquote className="line-clamp-3 text-[15px] text-muted-foreground italic">
+                  <blockquote className="line-clamp-3 font-serif text-base text-muted-foreground italic">
                     {quoted(comment.quote)}
                   </blockquote>
                 ) : (
@@ -112,13 +122,13 @@ export function ReviewsPanel({ chapterId, activeId, onReveal }: Props) {
                     type="button"
                     onClick={() => onReveal(comment.id)}
                     title="Aller au passage dans le texte"
-                    className="flex items-start gap-2 rounded-md text-left text-[15px] text-muted-foreground italic transition-colors duration-300 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+                    className="flex items-start gap-2 rounded-md text-left font-serif text-base italic underline decoration-remark decoration-2 underline-offset-4 transition-colors duration-150 outline-none hover:text-remark focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
                   >
                     <span className="line-clamp-3 flex-1">{quoted(comment.quote)}</span>
-                    <LocateFixedIcon aria-hidden className="mt-1 size-4 shrink-0 text-gilt" />
+                    <LocateFixedIcon aria-hidden className="mt-1 size-4 shrink-0 text-remark" />
                   </button>
                 ))}
-              <p className="text-base break-words whitespace-pre-wrap">{comment.body}</p>
+              <p className="text-[15px] break-words whitespace-pre-wrap">{comment.body}</p>
               <div className="flex items-center justify-between gap-2">
                 <span className="min-w-0 truncate text-[13px] text-muted-foreground">
                   {comment.versionLabel}
@@ -137,6 +147,6 @@ export function ReviewsPanel({ chapterId, activeId, onReveal }: Props) {
           ))}
         </ol>
       )}
-    </div>
+    </section>
   );
 }

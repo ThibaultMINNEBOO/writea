@@ -10,22 +10,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { OfflineUnavailable } from "@/features/offline/offline-unavailable";
 import { usePageTitle } from "@/hooks/use-page-title";
-import type { WorkSummary } from "@/lib/api";
-import { pluralize } from "@/lib/format";
 import { CreateWorkDialog } from "./create-work-dialog";
 import { CurrentWork } from "./current-work";
 import { useWorks } from "./queries";
 import { WorkRow } from "./work-row";
-
-function summarize(works: WorkSummary[]) {
-  const chapters = works.reduce((sum, work) => sum + work.chapterCount, 0);
-  const words = works.reduce((sum, work) => sum + work.wordCount, 0);
-  return [
-    pluralize(works.length, "œuvre"),
-    pluralize(chapters, "chapitre"),
-    pluralize(words, "mot"),
-  ].join(", ");
-}
 
 export function LibraryPage() {
   usePageTitle("Mes œuvres");
@@ -34,48 +22,34 @@ export function LibraryPage() {
   const [current, ...others] = works ?? [];
 
   return (
-    <div className="min-h-svh">
+    <div className="frame min-h-svh">
       <AppHeader />
-      <main className="mx-auto flex max-w-5xl flex-col px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
-        <div className="rule-double flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pb-5">
-          <div className="flex flex-col gap-1">
-            <h1 className="font-heading text-[28px] leading-tight font-bold sm:text-[40px] sm:leading-[1.15]">
-              Mes œuvres
-            </h1>
-            {works && works.length > 0 && (
-              <p className="text-muted-foreground">{summarize(works)}</p>
-            )}
-          </div>
-          {current && <CreateWorkDialog variant="outline" />}
-        </div>
+      <main className="mx-auto flex max-w-6xl flex-col px-3 pt-2 pb-16 sm:px-6">
+        <h1 className="sr-only">Mes œuvres</h1>
 
-        {unavailableOffline && (
-          <div className="mt-8">
-            <OfflineUnavailable title="Bibliothèque indisponible hors ligne" />
-          </div>
-        )}
+        {unavailableOffline && <OfflineUnavailable title="Bibliothèque indisponible hors ligne" />}
 
         {isError && !works && (
-          <div className="mt-8">
-            <LoadError
-              title="La bibliothèque n'a pas pu être chargée"
-              onRetry={() => void refetch()}
-            />
-          </div>
+          <LoadError
+            title="La bibliothèque n'a pas pu être chargée"
+            onRetry={() => void refetch()}
+          />
         )}
 
         {isPending && !unavailableOffline && (
-          <div role="status" className="mt-8 flex flex-col gap-10">
+          <div role="status" className="flex flex-col gap-10">
             <span className="sr-only">Chargement de vos œuvres</span>
-            <Skeleton className="h-52 w-full" />
+            <Skeleton className="h-96 w-full rounded-2xl" />
             <Skeleton className="h-16 w-full" />
           </div>
         )}
 
         {works?.length === 0 && (
-          <Empty className="border-0 py-10">
-            <EmptyHeader>
-              <EmptyTitle className="text-2xl">Votre bibliothèque est vide</EmptyTitle>
+          <Empty className="paper gap-6 rounded-2xl border-0 p-6 sm:p-14">
+            <EmptyHeader className="gap-3">
+              <EmptyTitle className="font-heading text-4xl leading-tight font-normal">
+                Votre bibliothèque est vide
+              </EmptyTitle>
               <EmptyDescription className="text-lg">
                 Une œuvre regroupe vos chapitres, leurs versions et les remarques de vos relecteurs.
                 Donnez un titre à la première, même provisoire.
@@ -87,17 +61,25 @@ export function LibraryPage() {
           </Empty>
         )}
 
-        {current && <CurrentWork work={current} />}
-
-        {others.length > 0 && (
-          <section className="mt-12 flex flex-col gap-3">
-            <h2 className="font-heading text-xl leading-snug font-semibold">Autres œuvres</h2>
-            <ul className="border-t">
-              {others.map((work) => (
-                <WorkRow key={work.id} work={work} />
-              ))}
-            </ul>
-          </section>
+        {current && (
+          <>
+            <CurrentWork work={current} />
+            <section className="mt-8 px-1 sm:mt-10 sm:px-0">
+              <div className="flex min-h-11 flex-wrap items-center gap-3 sm:px-3">
+                {others.length > 0 && <h2 className="font-semibold">Autres œuvres</h2>}
+                <div className="ml-auto">
+                  <CreateWorkDialog variant="outline" />
+                </div>
+              </div>
+              {others.length > 0 && (
+                <ul className="mt-3 border-t">
+                  {others.map((work) => (
+                    <WorkRow key={work.id} work={work} />
+                  ))}
+                </ul>
+              )}
+            </section>
+          </>
         )}
       </main>
     </div>

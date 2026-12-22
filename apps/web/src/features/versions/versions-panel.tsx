@@ -80,7 +80,7 @@ export function VersionsPanel({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <form onSubmit={handleCreate}>
         <Field>
           <FieldLabel htmlFor="version-label">Garder une version du chapitre</FieldLabel>
@@ -127,7 +127,7 @@ export function VersionsPanel({
       )}
 
       {versions && versions.length > 0 && (
-        <ol className="flex min-h-0 flex-col overflow-y-auto border-t pb-4">
+        <ol className="flex flex-col border-t">
           {versions.map((version) => (
             <li key={version.id} className="flex flex-col gap-2 border-b py-3">
               <div className="flex items-start gap-2">
@@ -168,7 +168,7 @@ export function VersionsPanel({
                 </DropdownMenu>
               </div>
               {version.openComments > 0 && (
-                <p className="text-[13px] text-gilt">
+                <p className="text-[13px] text-remark">
                   {pluralize(version.openComments, "commentaire")} à traiter
                 </p>
               )}

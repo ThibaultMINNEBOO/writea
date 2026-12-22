@@ -1,139 +1,133 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/cinzel";
-@import "@fontsource/spectral/400.css";
-@import "@fontsource/spectral/400-italic.css";
-@import "@fontsource/spectral/500.css";
-@import "@fontsource/spectral/600.css";
-@import "@fontsource/spectral/600-italic.css";
-@import "@fontsource/fira-code/400.css";
+@import "@fontsource/gloock/400.css";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/source-serif-4/wght.css";
+@import "@fontsource-variable/source-serif-4/wght-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: "Cinzel Variable", Georgia, serif;
-  --font-sans: "Spectral", Georgia, serif;
-  --font-serif: "Spectral", Georgia, serif;
-  --font-mono: "Fira Code", monospace;
+  --font-heading: "Gloock", Georgia, serif;
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+  --font-mono: ui-monospace, Menlo, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-elevated: var(--elevated);
+  --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
-  --color-primary-border: var(--primary-border);
   --color-primary-foreground: var(--primary-foreground);
-  --color-gilt: var(--gilt);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-crimson: var(--crimson);
-  --color-crimson-hover: var(--crimson-hover);
-  --color-royal: var(--royal);
-  --color-parchment: var(--parchment);
-  --color-success: var(--success);
+  --color-accent-foreground: var(--foreground);
+  --color-highlight: var(--highlight);
+  --color-remark: var(--remark);
+  --color-remark-soft: var(--remark-soft);
+  --color-destructive: var(--remark);
   --color-border: var(--border);
   --color-input: var(--input);
-  --color-ring: var(--ring);
+  --color-ring: var(--primary);
+  --color-spine: var(--spine);
   --color-scrim: var(--scrim);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
 
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
-  --radius-2xl: 8px;
-  --radius-4xl: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
 
-  --shadow-sm: 0 1px 3px var(--glow-sm);
-  --shadow-md: 0 4px 16px var(--glow-md);
-  --shadow-lg: 0 8px 32px var(--glow-lg);
-  --shadow-glow: 0 0 20px var(--glow);
+  --shadow-md: 0 4px 16px rgb(8 22 17 / 0.16);
+  --shadow-lg: 0 12px 40px rgb(8 22 17 / 0.28);
+}
+
+/* Paper holds what is written; the frame holds everything around it. */
+:root,
+.paper {
+  --background: #f4f7f3;
+  --foreground: #16241f;
+  --popover: #fbfdfa;
+  --primary: #1c6049;
+  --primary-hover: #154a38;
+  --primary-foreground: #ffffff;
+  --muted: #e4ece6;
+  --muted-foreground: #4f6059;
+  --accent: #e4ece6;
+  --highlight: #d3e6dc;
+  --remark: #9c3b26;
+  --remark-soft: #f6e2da;
+  --border: #ced8d1;
+  --input: #74877d;
+  --spine: #789386;
 }
 
 :root {
-  --background: #f5e6d3;
-  --foreground: #2c1a10;
-  --card: #fbf3e6;
-  --card-foreground: #2c1a10;
-  --popover: #fbf3e6;
-  --popover-foreground: #2c1a10;
-  --elevated: #e9d3b5;
-  --primary: #ca8a04;
-  --primary-hover: #b8780a;
-  --primary-border: #8a5d00;
-  --primary-foreground: #1a0f0a;
-  --gilt: #7a5200;
-  --secondary: #e9d3b5;
-  --secondary-foreground: #2c1a10;
-  --muted: #e9d3b5;
-  --muted-foreground: #66452f;
-  --accent: #e9d3b5;
-  --accent-foreground: #2c1a10;
-  --destructive: #991b1b;
-  --crimson: #991b1b;
-  --crimson-hover: #7f1d1d;
-  --royal: #581c87;
-  --parchment: #f5e6d3;
-  --success: #166534;
-  --border: #d3b48f;
-  --input: #8f6a4a;
-  --ring: #7a5200;
-  --scrim: rgb(26 15 10 / 0.55);
-  --sidebar: #efdcc3;
-  --sidebar-foreground: #2c1a10;
-  --radius: 4px;
-  --glow-sm: rgb(92 61 46 / 0.15);
-  --glow-md: rgb(92 61 46 / 0.2);
-  --glow-lg: rgb(92 61 46 / 0.3);
-  --glow: rgb(202 138 4 / 0.35);
+  --frame: #17382f;
+  --scrim: rgb(11 27 22 / 0.5);
+}
+
+.frame {
+  --background: var(--frame);
+  --foreground: #e9f1ec;
+  --popover: var(--frame);
+  --primary: #f0c3b0;
+  --primary-hover: #f7d6c8;
+  --primary-foreground: #17382f;
+  --muted: #23483d;
+  --muted-foreground: #a9c4b8;
+  --accent: #23483d;
+  --highlight: #2b5447;
+  --remark: #f0c3b0;
+  --remark-soft: #2b5447;
+  --border: #34584c;
+  --input: #7d9f91;
+  --spine: #63897a;
+}
+
+.dark,
+.dark .paper {
+  --background: #13251f;
+  --foreground: #e4ece7;
+  --popover: #1a3029;
+  --primary: #8fd0b3;
+  --primary-hover: #a9dec6;
+  --primary-foreground: #0b1b16;
+  --muted: #213b32;
+  --muted-foreground: #9db3a8;
+  --accent: #213b32;
+  --highlight: #23493b;
+  --remark: #eda78f;
+  --remark-soft: #412a22;
+  --border: #294239;
+  --input: #6f8d80;
+  --spine: #54756a;
 }
 
 .dark {
-  --background: #1a0f0a;
-  --foreground: #f5e6d3;
-  --card: #2c1a10;
-  --card-foreground: #f5e6d3;
-  --popover: #2c1a10;
-  --popover-foreground: #f5e6d3;
-  --elevated: #3d2517;
-  --primary: #ca8a04;
-  --primary-hover: #b8780a;
-  --primary-border: #daa520;
-  --primary-foreground: #1a0f0a;
-  --gilt: #ca8a04;
-  --secondary: #3d2517;
-  --secondary-foreground: #f5e6d3;
-  --muted: #3d2517;
-  --muted-foreground: #bfa98a;
-  --accent: #3d2517;
-  --accent-foreground: #f5e6d3;
-  --destructive: #f87171;
-  --crimson: #991b1b;
-  --crimson-hover: #7f1d1d;
-  --royal: #581c87;
-  --parchment: #f5e6d3;
-  --success: #22c55e;
-  --border: #5c3d2e;
-  --input: #97704f;
-  --ring: #ca8a04;
-  --scrim: rgb(26 15 10 / 0.75);
-  --sidebar: #2c1a10;
-  --sidebar-foreground: #f5e6d3;
-  --glow-sm: rgb(202 138 4 / 0.15);
-  --glow-md: rgb(202 138 4 / 0.25);
-  --glow-lg: rgb(202 138 4 / 0.3);
-  --glow: rgb(202 138 4 / 0.4);
+  --frame: #0b1b16;
+  --scrim: rgb(4 10 8 / 0.7);
+}
+
+.dark .frame {
+  --background: var(--frame);
+  --foreground: #e4ece7;
+  --popover: var(--frame);
+  --primary: #f0c3b0;
+  --primary-hover: #f7d6c8;
+  --primary-foreground: #0b1b16;
+  --muted: #172e26;
+  --muted-foreground: #9db3a8;
+  --accent: #172e26;
+  --highlight: #1f3d32;
+  --remark: #f0c3b0;
+  --remark-soft: #1f3d32;
+  --border: #21392f;
+  --input: #5f7f71;
+  --spine: #51705f;
 }
 
 @layer base {
@@ -148,11 +142,17 @@
     color-scheme: dark;
   }
   body {
-    @apply bg-background text-foreground;
-    line-height: 1.6;
+    background-color: var(--frame);
+    color: var(--foreground);
+    line-height: 1.55;
+  }
+  .paper,
+  .frame {
+    background-color: var(--background);
+    color: var(--foreground);
   }
   :focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
   :is(a[href], button, summary, select, label[for], [role="button"], [role="tab"]) {
@@ -165,15 +165,6 @@
 }
 
 @layer components {
-  .rule-double {
-    border-bottom: 4px double color-mix(in srgb, var(--gilt) 55%, transparent);
-  }
-  .framed {
-    border: 1px solid color-mix(in srgb, var(--gilt) 60%, transparent);
-    outline: 1px solid color-mix(in srgb, var(--gilt) 30%, transparent);
-    outline-offset: -5px;
-  }
-
   .manuscript {
     font-family: var(--font-serif);
     font-size: 1.25rem;
@@ -181,26 +172,24 @@
   }
   .manuscript :is(h1, h2, h3) {
     font-family: var(--font-heading);
+    font-weight: 400;
   }
   .manuscript p {
     margin: 0 0 1.7em;
   }
   .manuscript h1 {
     margin: 0 0 1.5rem;
-    font-size: 1.35em;
-    font-weight: 700;
+    font-size: 1.6em;
     line-height: 1.2;
   }
   .manuscript h2 {
     margin: 2rem 0 1rem;
-    font-size: 1.2em;
-    font-weight: 600;
+    font-size: 1.35em;
     line-height: 1.25;
   }
   .manuscript h3 {
     margin: 1.5rem 0 0.75rem;
-    font-size: 1em;
-    font-weight: 600;
+    font-size: 1.15em;
     line-height: 1.3;
   }
   .manuscript blockquote {
@@ -217,7 +206,7 @@
   }
   .manuscript hr::after {
     content: "⁂";
-    color: var(--gilt);
+    color: var(--muted-foreground);
   }
   .manuscript :is(ul, ol) {
     margin: 0.75rem 0;
@@ -232,20 +221,21 @@
 }
 
 ::selection {
-  background-color: color-mix(in srgb, var(--primary) 35%, transparent);
-}
-
-::highlight(review-comment) {
   background-color: color-mix(in srgb, var(--primary) 28%, transparent);
 }
 
+::highlight(review-comment) {
+  text-decoration: underline 2px var(--remark);
+}
+
 ::highlight(review-comment-active) {
-  background-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  background-color: var(--remark-soft);
+  text-decoration: underline 2px var(--remark);
 }
 
 ::highlight(review-passage) {
-  background-color: color-mix(in srgb, var(--primary) 55%, transparent);
-  text-decoration: underline 2px var(--gilt);
+  background-color: var(--highlight);
+  text-decoration: underline 2px var(--primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

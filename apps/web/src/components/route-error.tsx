@@ -6,10 +6,8 @@ export function RouteError() {
   usePageTitle("Erreur");
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-lg flex-col items-start justify-center gap-6 p-6">
-      <h1 className="rule-double pb-4 font-heading text-3xl leading-tight font-bold">
-        Cette page n'a pas pu s'afficher
-      </h1>
+    <main className="frame flex min-h-svh flex-col items-start justify-center gap-6 px-[max(1.5rem,50%-16rem)]">
+      <h1 className="font-heading text-4xl leading-tight">Cette page n'a pas pu s'afficher</h1>
       <p className="text-lg text-muted-foreground">
         Votre texte est enregistré au fil de la frappe. Rechargez la page pour reprendre, ou
         retournez à la bibliothèque.

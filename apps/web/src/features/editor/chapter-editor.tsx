@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,6 +39,7 @@ type Props = {
   typewriter: boolean;
   focusMode: boolean;
   editorRef: Ref<ChapterEditorHandle>;
+  statusSlot: HTMLElement | null;
   comments: QuotedComment[];
   onLookupWord(word: string, context: string): void;
   onCommentSelect(id: string): void;
@@ -114,6 +116,7 @@ function LoadedChapterEditor({
   typewriter,
   focusMode,
   editorRef,
+  statusSlot,
   comments,
   onLookupWord,
   onCommentSelect,
@@ -238,15 +241,19 @@ function LoadedChapterEditor({
           onCommentSelect={onCommentSelect}
         />
       </div>
-      <ChapterStatusBar
-        chapter={chapter}
-        workId={workId}
-        wordCount={wordCount}
-        sessionWords={wordCount - initialWordCount}
-        status={autosave.status}
-        onRetry={autosave.flush}
-        subdued={focusMode}
-      />
+      {statusSlot &&
+        createPortal(
+          <ChapterStatusBar
+            chapter={chapter}
+            workId={workId}
+            wordCount={wordCount}
+            sessionWords={wordCount - initialWordCount}
+            status={autosave.status}
+            onRetry={autosave.flush}
+            subdued={focusMode}
+          />,
+          statusSlot,
+        )}
     </div>
   );
 }

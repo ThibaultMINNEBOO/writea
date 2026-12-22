@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const themes = [
-  { value: "dark", label: "Sombre", icon: MoonIcon },
   { value: "light", label: "Clair", icon: SunIcon },
+  { value: "dark", label: "Sombre", icon: MoonIcon },
   { value: "system", label: "Comme l'appareil", icon: MonitorIcon },
 ] as const;
 
@@ -19,7 +19,7 @@ export function ThemeMenuItems() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <DropdownMenuRadioGroup value={theme ?? "dark"} onValueChange={setTheme}>
+    <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
       {themes.map(({ value, label, icon: Icon }) => (
         <DropdownMenuRadioItem key={value} value={value}>
           <Icon aria-hidden />

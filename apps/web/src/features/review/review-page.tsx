@@ -21,11 +21,9 @@ import { useTouchPassage } from "./use-touch-passage";
 
 function ReviewHeader() {
   return (
-    <header className="border-b bg-card">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-6">
-        <Logo linked={false} />
-        <ThemeToggle />
-      </div>
+    <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-6">
+      <Logo linked={false} />
+      <ThemeToggle />
     </header>
   );
 }
@@ -73,41 +71,39 @@ export function ReviewPage() {
 
   if (error && !data && !(error instanceof ApiError && error.status === 404)) {
     return (
-      <>
+      <div className="frame min-h-svh">
         <ReviewHeader />
-        <main className="mx-auto max-w-lg px-4 py-16">
+        <main className="mx-auto max-w-lg px-5 py-16">
           <LoadError
             title="Le chapitre n'a pas pu être chargé"
             description="Le serveur n'a pas répondu. Le lien reste valable."
             onRetry={() => void refetch()}
           />
         </main>
-      </>
+      </div>
     );
   }
 
   if (error && !data) {
     return (
-      <>
+      <div className="frame min-h-svh">
         <ReviewHeader />
-        <main className="mx-auto max-w-lg px-4 py-16">
-          <h1 className="rule-double pb-4 font-heading text-[28px] leading-tight font-bold">
-            Lien de relecture indisponible
-          </h1>
+        <main className="mx-auto max-w-lg px-5 py-16">
+          <h1 className="font-heading text-4xl leading-tight">Lien de relecture indisponible</h1>
           <p className="mt-5 text-lg text-muted-foreground">
             L'adresse est incomplète, ou l'auteur a arrêté le partage. Demandez-lui un nouveau lien.
           </p>
         </main>
-      </>
+      </div>
     );
   }
 
   return (
-    <>
+    <div className="frame flex min-h-svh flex-col sm:pb-6">
       <ReviewHeader />
       <div
         className={cn(
-          "mx-auto grid max-w-6xl gap-12 px-5 pt-8 pb-28 sm:px-6 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_20rem]",
+          "paper mx-auto grid w-full max-w-6xl flex-1 content-start gap-12 rounded-t-2xl px-5 pt-8 pb-28 sm:rounded-2xl sm:px-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_19rem]",
           passage && "pb-56",
         )}
       >
@@ -122,10 +118,10 @@ export function ReviewPage() {
           ) : (
             <>
               <div className="mb-10 flex flex-col gap-3">
-                <p className="text-lg text-muted-foreground">
+                <p className="text-muted-foreground">
                   <cite>{data.workTitle}</cite>, par {data.author}
                 </p>
-                <h1 className="rule-double pb-4 font-heading text-[28px] leading-tight font-bold break-words sm:text-[40px] sm:leading-[1.15]">
+                <h1 className="font-heading text-4xl leading-[1.12] text-balance break-words sm:text-5xl sm:leading-[1.12]">
                   {data.title}
                 </h1>
                 <p className="text-muted-foreground">
@@ -155,7 +151,7 @@ export function ReviewPage() {
           className="flex flex-col gap-4 lg:sticky lg:top-8 lg:max-h-[calc(100svh-4rem)]"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-heading text-base leading-snug font-semibold">
+            <h2 className="text-base leading-snug font-semibold text-remark">
               {data ? pluralize(data.comments.length, "commentaire") : "Commentaires"}
             </h2>
             <Button
@@ -181,16 +177,16 @@ export function ReviewPage() {
                     aria-pressed={activeId === comment.id}
                     onClick={() => setActiveId(comment.id)}
                     className={cn(
-                      "flex w-full flex-col gap-1.5 rounded-md border border-transparent px-3 py-4 text-left transition-colors duration-300 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                      activeId === comment.id && "border-gilt bg-primary/10",
+                      "flex w-full flex-col gap-1.5 rounded-lg px-3 py-4 text-left transition-colors duration-150 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                      activeId === comment.id && "bg-remark-soft hover:bg-remark-soft",
                     )}
                   >
                     <span className="flex w-full flex-wrap items-baseline justify-between gap-x-3">
                       <span className="font-semibold">{comment.reviewerName}</span>
-                      {comment.resolved && <Badge variant="success">Traité</Badge>}
+                      {comment.resolved && <Badge>Traité</Badge>}
                     </span>
                     {comment.quote && (
-                      <span className="line-clamp-2 text-[15px] text-muted-foreground italic">
+                      <span className="line-clamp-2 font-serif text-muted-foreground italic">
                         {quoted(comment.quote)}
                       </span>
                     )}
@@ -237,6 +233,6 @@ export function ReviewPage() {
           setPassage(null);
         }}
       />
-    </>
+    </div>
   );
 }

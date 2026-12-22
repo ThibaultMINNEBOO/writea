@@ -9,7 +9,7 @@ export function DictionaryResults({ entries, onPick }: Props) {
     <div className="flex flex-col gap-5">
       {entries.map((entry) =>
         entry.meanings.map((meaning) => (
-          <section key={meaning.id} className="flex flex-col gap-2">
+          <section key={meaning.id} className="flex flex-col gap-1">
             <h4 className="text-[15px]">
               <span className="font-semibold">{entry.word}</span>
               {meaning.partOfSpeech && (
@@ -18,7 +18,7 @@ export function DictionaryResults({ entries, onPick }: Props) {
                 </span>
               )}
             </h4>
-            <ul className="flex flex-wrap gap-2">
+            <ul className="flex flex-wrap gap-x-4">
               {meaning.synonyms.map((synonym) => (
                 <li key={synonym}>
                   <Button

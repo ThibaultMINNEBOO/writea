@@ -9,7 +9,7 @@ export function RequireAuth() {
 
   if (isPending) {
     return (
-      <div className="grid min-h-svh place-items-center">
+      <div className="frame grid min-h-svh place-items-center">
         <Spinner />
       </div>
     );

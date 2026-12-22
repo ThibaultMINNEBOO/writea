@@ -24,7 +24,7 @@ function EmptyTitle({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="empty-title"
-      className={cn("font-heading text-base leading-snug font-semibold", className)}
+      className={cn("text-base leading-snug font-semibold", className)}
       {...props}
     />
   );
