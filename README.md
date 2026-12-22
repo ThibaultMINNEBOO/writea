@@ -4,12 +4,13 @@ Atelier d'écriture en ligne pour les auteurs francophones : écrire son œuvre 
 
 ## Fonctionnalités
 
+- **Bibliothèque** : la dernière phrase écrite, un bouton pour reprendre le chapitre, et la tranche du livre, une bande où chaque chapitre a une largeur proportionnelle à sa longueur.
 - **Éditeur Markdown** (CodeMirror 6), typographie soignée, mode focus (`⌘⇧F`), défilement « machine à écrire », raccourcis `⌘B` / `⌘I`.
 - **Typographie française automatique** : un `-` en début de ligne devient un tiret de dialogue `—`, un ` - ` entre deux espaces devient une incise ` — `, et les guillemets `"…"` ou `“…”` deviennent `« … »` avec espaces insécables. Les traits d'union (« peut-être ») sont préservés. Les règles s'appliquent à la frappe, au collage, à la relecture et à l'export.
-- **Synonymes en contexte** : placez le curseur sur un mot puis `⌘⇧S`. Une IA (Workers AI, modèle Mistral Small 3.1) lit la phrase et propose des synonymes déjà conjugués et accordés, regroupés par nuance, avec leur registre. Le dictionnaire des synonymes complète les suggestions et prend le relais hors ligne, en cas d'indisponibilité ou au-delà de 200 recherches IA par jour et par personne. Un clic remplace le mot en conservant la majuscule.
+- **Synonymes en contexte** : placez le curseur sur un mot puis `⌘⇧S`. Une IA (Workers AI, modèle Mistral Small 3.1) lit la phrase et propose des synonymes déjà conjugués et accordés, regroupés par nuance, avec leur registre. Le dictionnaire des synonymes complète les suggestions et prend le relais hors ligne, en cas d'indisponibilité ou au-delà de 200 recherches IA par jour et par personne. Les résultats s'affichent dans la marge du texte ; un clic remplace le mot en conservant la majuscule.
 - **Sauvegarde automatique** dans le cloud, compteur de mots, objectif par chapitre et mots écrits pendant la session.
 - **Versions** : figez un chapitre, restaurez une version sans rien perdre (l'état courant est conservé automatiquement).
-- **Relecture par lien** : partagez une version figée ; le relecteur, sans compte, surligne un passage et laisse un commentaire. L'auteur traite les retours depuis l'éditeur et peut révoquer le lien. Les passages commentés sont surlignés dans l'éditeur : un clic sur le surlignage ouvre le commentaire, un clic sur la citation d'un commentaire ramène au passage.
+- **Relecture par lien** : partagez une version figée ; le relecteur, sans compte, surligne un passage et laisse un commentaire. L'auteur traite les retours dans la marge de l'éditeur et peut révoquer le lien. Les passages commentés sont surlignés dans l'éditeur : un clic sur le surlignage ouvre le commentaire, un clic sur la citation d'un commentaire ramène au passage.
 - **Export EPUB 3** de l'œuvre complète (page de titre, table des matières, un fichier par chapitre).
 - Mode clair / sombre / système, interface entièrement en français.
 - **Application installable (PWA)** : icône sur l'écran d'accueil, ouverture en plein écran, notification des nouvelles versions.
@@ -19,7 +20,7 @@ Atelier d'écriture en ligne pour les auteurs francophones : écrire son œuvre 
 
 ```
 apps/api       API Hono sur Cloudflare Workers, D1 + Drizzle ORM, Better Auth
-apps/web       SPA React (Vite) + shadcn/ui, identité « manuscrit enluminé » (thèmes sombre et parchemin, polices Cinzel et Spectral), icônes Lucide, hébergée sur Vercel
+apps/web       SPA React (Vite) + shadcn/ui, design « Serre » décrit dans `DESIGN.md` (thèmes clair et sombre, polices Gloock, Source Serif 4 et Schibsted Grotesk), icônes Lucide, hébergée sur Vercel
 packages/shared  Typographie, comptage de mots, rendu Markdown et schémas zod partagés
 ```
 
