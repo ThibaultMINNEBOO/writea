@@ -1,29 +1,23 @@
-import {
-  BookDownIcon,
-  BookOpenTextIcon,
-  HistoryIcon,
-  MessagesSquareIcon,
-  MinimizeIcon,
-  PanelRightIcon,
-} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Navigate, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 import { toast } from "sonner";
+import { BookSpine } from "@/components/book-spine";
+import { LoadError } from "@/components/load-error";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
-import { Toggle } from "@/components/ui/toggle";
 import { ChapterEditor, type ChapterEditorHandle } from "@/features/editor/chapter-editor";
 import { OfflineUnavailable } from "@/features/offline/offline-unavailable";
 import { useChapterComments } from "@/features/review/queries";
-import { ReviewsPanel } from "@/features/review/reviews-panel";
+import { type ActiveComment, ReviewsPanel } from "@/features/review/reviews-panel";
 import { ShareControls } from "@/features/review/share-controls";
 import { SynonymsPanel } from "@/features/synonyms/synonyms-panel";
 import { VersionsPanel } from "@/features/versions/versions-panel";
-import { useOnlineStatus } from "@/hooks/use-online-status";
+import { usePageTitle } from "@/hooks/use-page-title";
 import { usePersistedState } from "@/hooks/use-persisted-state";
 import { useResponsivePanel } from "@/hooks/use-responsive-panel";
-import { epubUrl } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { ChapterSidebar } from "./chapter-sidebar";
 import { useWork } from "./queries";
 import { ToolsPanel, type ToolTab } from "./tools-panel";
@@ -31,15 +25,16 @@ import { WorkspaceHeader } from "./workspace-header";
 
 export function WorkspacePage() {
   const { workId = "", chapterId } = useParams();
-  const { data: work, error, fetchStatus } = useWork(workId);
+  const { data: work, error, fetchStatus, refetch } = useWork(workId);
+  usePageTitle(work?.title);
   const sidebar = useResponsivePanel("writea:sidebar", "(min-width: 768px)");
   const [typewriter, setTypewriter] = usePersistedState("writea:typewriter", false);
   const [focusMode, setFocusMode] = useState(false);
-  const tools = useResponsivePanel("writea:tools", "(min-width: 1024px)");
-  const [toolTab, setToolTab] = useState<ToolTab>("synonyms");
+  const tools = useResponsivePanel("writea:tools", "(min-width: 1200px)");
+  const [toolTab, setToolTab] = useState<ToolTab>("margin");
   const [lookup, setLookup] = useState({ term: "", context: "", id: 0 });
   const editorRef = useRef<ChapterEditorHandle>(null);
-  const online = useOnlineStatus();
+  const [statusSlot, setStatusSlot] = useState<HTMLElement | null>(null);
   const { data: comments } = useChapterComments(chapterId ?? "");
   const openComments = comments?.filter((comment) => !comment.resolvedAt).length ?? 0;
   const quotedComments = useMemo(
@@ -50,16 +45,16 @@ export function WorkspacePage() {
       [],
     [comments],
   );
-  const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
+  const [activeComment, setActiveComment] = useState<ActiveComment | null>(null);
 
   function selectComment(id: string) {
-    setActiveCommentId(id);
-    setToolTab("reviews");
+    setActiveComment({ id });
+    setToolTab("margin");
     tools.setOpen(true);
   }
 
   function revealComment(id: string) {
-    setActiveCommentId(id);
+    setActiveComment({ id });
     if (!tools.docked) tools.setOpen(false);
     if (!editorRef.current?.revealComment(id)) {
       toast.info("Passage introuvable", {
@@ -70,8 +65,9 @@ export function WorkspacePage() {
   const [revision, setRevision] = useState(0);
 
   function lookupWord(term: string, context: string) {
+    setActiveComment(null);
     setLookup((previous) => ({ term, context, id: previous.id + 1 }));
-    setToolTab("synonyms");
+    setToolTab("margin");
     tools.setOpen(true);
   }
 
@@ -87,19 +83,34 @@ export function WorkspacePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  if (error) return <Navigate to="/" replace />;
+  if (error instanceof ApiError && error.status === 404) return <Navigate to="/" replace />;
+  if (error && !work) {
+    return (
+      <main className="frame flex h-svh items-center px-[max(1rem,50%-16rem)]">
+        <LoadError title="L'œuvre n'a pas pu être chargée" onRetry={() => void refetch()}>
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/">Bibliothèque</Link>
+          </Button>
+        </LoadError>
+      </main>
+    );
+  }
   if (!work && fetchStatus === "paused") {
     return (
-      <div className="grid h-svh place-items-center p-4">
+      <main className="frame flex h-svh flex-col items-start justify-center gap-4 px-[max(1rem,50%-16rem)]">
         <OfflineUnavailable title="Œuvre indisponible hors ligne" />
-      </div>
+        <Button variant="outline" asChild>
+          <Link to="/">Bibliothèque</Link>
+        </Button>
+      </main>
     );
   }
   if (!work) {
     return (
-      <div className="grid h-svh place-items-center">
-        <Spinner />
-      </div>
+      <main className="frame flex h-svh items-center justify-center gap-3 text-muted-foreground">
+        <Spinner aria-hidden />
+        Ouverture de l'œuvre…
+      </main>
     );
   }
 
@@ -109,150 +120,140 @@ export function WorkspacePage() {
   }
 
   return (
-    <div className="flex h-svh flex-col">
+    <div className={cn("flex h-svh flex-col", focusMode ? "paper" : "frame")}>
       {!focusMode && (
         <WorkspaceHeader
+          workId={work.id}
           title={work.title}
           sidebarOpen={sidebar.open}
+          toolsOpen={tools.open}
           typewriter={typewriter}
           onToggleSidebar={() => sidebar.setOpen(!sidebar.open)}
+          onToggleTools={tools.setOpen}
           onToggleTypewriter={() => setTypewriter(!typewriter)}
           onEnterFocus={() => setFocusMode(true)}
-          actions={
-            <>
-              {online ? (
-                <Button variant="ghost" size="sm" asChild>
-                  <a href={epubUrl(work.id)} download aria-label="Exporter en EPUB">
-                    <BookDownIcon data-icon="inline-start" />
-                    <span className="hidden sm:inline">EPUB</span>
-                  </a>
-                </Button>
-              ) : (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled
-                  aria-label="Export EPUB indisponible hors ligne"
-                >
-                  <BookDownIcon data-icon="inline-start" />
-                  <span className="hidden sm:inline">EPUB</span>
-                </Button>
-              )}
-              <Toggle
-                size="sm"
-                pressed={tools.open}
-                onPressedChange={tools.setOpen}
-                aria-label="Outils"
-              >
-                <PanelRightIcon />
-              </Toggle>
-            </>
-          }
         />
       )}
-      <div className="flex min-h-0 flex-1">
+      {!focusMode && !sidebar.docked && (
+        <BookSpine
+          workId={work.id}
+          chapters={work.chapters}
+          currentId={chapterId}
+          className="-mt-2 px-4"
+        />
+      )}
+      <div
+        className={cn(
+          "flex min-h-0 flex-1",
+          !focusMode && "md:pr-3",
+          !focusMode && !sidebar.open && "md:pl-3",
+        )}
+      >
         {!focusMode &&
           (sidebar.docked ? (
             sidebar.open && <ChapterSidebar work={work} activeId={chapterId} />
           ) : (
             <Sheet open={sidebar.open} onOpenChange={sidebar.setOpen}>
-              <SheetContent side="left" className="w-72 gap-0 p-0">
+              <SheetContent side="left" className="frame gap-0">
                 <SheetHeader className="sr-only">
                   <SheetTitle>Chapitres</SheetTitle>
                 </SheetHeader>
                 <ChapterSidebar
                   work={work}
                   activeId={chapterId}
-                  className="w-full border-r-0 pt-8"
+                  className="w-full pt-12"
                   onNavigate={() => sidebar.setOpen(false)}
                 />
               </SheetContent>
             </Sheet>
           ))}
-        <main className="relative min-w-0 flex-1">
-          {focusMode && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setFocusMode(false)}
-              className="absolute top-3 right-3 z-10 opacity-20 transition-opacity hover:opacity-100"
-            >
-              <MinimizeIcon data-icon="inline-start" />
-              Quitter le mode focus
-            </Button>
+        <div
+          className={cn(
+            "paper flex min-w-0 flex-1 overflow-hidden",
+            !focusMode && "md:rounded-2xl",
           )}
-          {chapterId && (
-            <ChapterEditor
-              key={`${chapterId}:${revision}`}
-              workId={work.id}
-              chapterId={chapterId}
-              typewriter={typewriter}
-              focusMode={focusMode}
-              editorRef={editorRef}
-              onLookupWord={lookupWord}
-              comments={quotedComments}
-              onCommentSelect={selectComment}
-            />
-          )}
-        </main>
-        {!focusMode && (
-          <ToolsPanel
-            docked={tools.docked}
-            open={tools.open}
-            onOpenChange={tools.setOpen}
-            tab={toolTab}
-            onTabChange={setToolTab}
-            tabs={[
-              {
-                value: "synonyms",
-                label: "Synonymes",
-                icon: BookOpenTextIcon,
-                content: (
-                  <SynonymsPanel
-                    key={lookup.id}
-                    initialTerm={lookup.term}
-                    initialContext={lookup.context}
-                    onPick={(synonym) => editorRef.current?.replaceWordAtCursor(synonym)}
-                  />
-                ),
-              },
-              ...(chapterId
-                ? [
-                    {
-                      value: "versions" as const,
-                      label: "Versions",
-                      icon: HistoryIcon,
-                      content: (
-                        <VersionsPanel
-                          workId={work.id}
-                          chapterId={chapterId}
-                          beforeSnapshot={async () => editorRef.current?.flush()}
-                          onRestored={() => setRevision((value) => value + 1)}
-                          renderShare={(version) => (
-                            <ShareControls chapterId={chapterId} version={version} />
-                          )}
-                        />
-                      ),
-                    },
-                    {
-                      value: "reviews" as const,
-                      label: "Relecture",
-                      icon: MessagesSquareIcon,
-                      badge: openComments,
-                      content: (
+        >
+          <main className="relative min-w-0 flex-1">
+            {focusMode && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setFocusMode(false)}
+                className="absolute top-3 right-3 z-10"
+              >
+                Quitter le mode focus
+              </Button>
+            )}
+            {chapterId && (
+              <ChapterEditor
+                key={`${chapterId}:${revision}`}
+                workId={work.id}
+                chapterId={chapterId}
+                typewriter={typewriter}
+                focusMode={focusMode}
+                editorRef={editorRef}
+                statusSlot={statusSlot}
+                onLookupWord={lookupWord}
+                comments={quotedComments}
+                onCommentSelect={selectComment}
+              />
+            )}
+          </main>
+          {!focusMode && (
+            <ToolsPanel
+              docked={tools.docked}
+              open={tools.open}
+              onOpenChange={tools.setOpen}
+              tab={toolTab}
+              onTabChange={setToolTab}
+              tabs={[
+                {
+                  value: "margin",
+                  label: "Marge",
+                  count: openComments,
+                  content: (
+                    <>
+                      <SynonymsPanel
+                        key={lookup.id}
+                        initialTerm={lookup.term}
+                        initialContext={lookup.context}
+                        onPick={(synonym) => editorRef.current?.replaceWordAtCursor(synonym)}
+                      />
+                      {chapterId && (
                         <ReviewsPanel
                           chapterId={chapterId}
-                          activeId={activeCommentId}
+                          active={activeComment}
                           onReveal={revealComment}
                         />
-                      ),
-                    },
-                  ]
-                : []),
-            ]}
-          />
-        )}
+                      )}
+                    </>
+                  ),
+                },
+                ...(chapterId
+                  ? [
+                      {
+                        value: "versions" as const,
+                        label: "Versions",
+                        content: (
+                          <VersionsPanel
+                            workId={work.id}
+                            chapterId={chapterId}
+                            beforeSnapshot={async () => editorRef.current?.flush()}
+                            onRestored={() => setRevision((value) => value + 1)}
+                            renderShare={(version) => (
+                              <ShareControls chapterId={chapterId} version={version} />
+                            )}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          )}
+        </div>
       </div>
+      <div ref={setStatusSlot} className="shrink-0" />
     </div>
   );
 }

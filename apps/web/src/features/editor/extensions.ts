@@ -48,9 +48,26 @@ export const formattingKeymap: KeyBinding[] = [
 ];
 
 const highlightStyle = HighlightStyle.define([
-  { tag: tags.heading1, fontSize: "1.7em", fontWeight: "700", lineHeight: "1.4" },
-  { tag: tags.heading2, fontSize: "1.4em", fontWeight: "700" },
-  { tag: [tags.heading3, tags.heading4, tags.heading5, tags.heading6], fontWeight: "700" },
+  {
+    tag: tags.heading1,
+    fontFamily: "var(--font-heading)",
+    fontSize: "1.6em",
+    fontWeight: "400",
+    lineHeight: "1.2",
+  },
+  {
+    tag: tags.heading2,
+    fontFamily: "var(--font-heading)",
+    fontSize: "1.35em",
+    fontWeight: "400",
+    lineHeight: "1.25",
+  },
+  {
+    tag: [tags.heading3, tags.heading4, tags.heading5, tags.heading6],
+    fontFamily: "var(--font-heading)",
+    fontSize: "1.15em",
+    fontWeight: "400",
+  },
   { tag: tags.emphasis, fontStyle: "italic" },
   { tag: tags.strong, fontWeight: "700" },
   { tag: tags.strikethrough, textDecoration: "line-through" },
@@ -58,7 +75,6 @@ const highlightStyle = HighlightStyle.define([
   {
     tag: [tags.processingInstruction, tags.meta, tags.contentSeparator],
     color: "var(--muted-foreground)",
-    opacity: "0.6",
   },
   { tag: [tags.link, tags.url], color: "var(--primary)", textDecoration: "underline" },
   { tag: tags.monospace, fontFamily: "var(--font-mono)", fontSize: "0.9em" },
@@ -68,23 +84,23 @@ const theme = EditorView.theme({
   "&": {
     backgroundColor: "transparent",
     color: "var(--foreground)",
-    fontSize: "1.2rem",
+    fontSize: "1.25rem",
     height: "100%",
   },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": {
     fontFamily: "var(--font-serif)",
-    lineHeight: "1.85",
+    lineHeight: "1.7",
     overflow: "auto",
   },
   ".cm-content": {
-    maxWidth: "68ch",
+    maxWidth: "42rem",
     margin: "0 auto",
-    padding: "3rem 1.5rem 45vh",
-    caretColor: "var(--primary)",
+    padding: "2rem clamp(1.25rem, 4vw, 1.5rem) 45vh",
+    caretColor: "var(--remark)",
   },
   ".cm-line": { padding: "0" },
-  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--primary)", borderLeftWidth: "2px" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--remark)", borderLeftWidth: "2px" },
   "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection":
     { backgroundColor: "color-mix(in oklab, var(--primary) 25%, transparent) !important" },
   ".cm-placeholder": { color: "var(--muted-foreground)", fontStyle: "italic" },

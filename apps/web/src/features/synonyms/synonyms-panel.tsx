@@ -1,9 +1,10 @@
-import { SearchIcon, SparklesIcon } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OfflineUnavailable } from "@/features/offline/offline-unavailable";
+import { quoted } from "@/lib/format";
 import { ContextSuggestions } from "./context-suggestions";
 import { DictionaryResults } from "./dictionary-results";
 import { pickDictionary } from "./pick-dictionary";
@@ -16,17 +17,13 @@ type Props = {
 };
 
 const fallbackMessages: Record<NonNullable<SynonymSuggestions["fallbackReason"]>, string> = {
-  quota: "Limite quotidienne de suggestions IA atteinte : voici le dictionnaire.",
-  unavailable: "Suggestions IA indisponibles pour le moment : voici le dictionnaire.",
+  quota: "Vous avez utilisé toutes les suggestions de l'IA du jour : voici le dictionnaire.",
+  unavailable: "L'IA est injoignable pour le moment : voici le dictionnaire.",
   invalid: "L'IA n'a pas su répondre pour ce mot : voici le dictionnaire.",
 };
 
 function SectionTitle({ children }: { children: string }) {
-  return (
-    <h3 className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-      {children}
-    </h3>
-  );
+  return <h3 className="text-[15px] leading-snug font-semibold">{children}</h3>;
 }
 
 export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
@@ -42,31 +39,39 @@ export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
   const aiUnreachable = ai.isError || (!ai.data && ai.fetchStatus === "paused");
   const nothingOffline = aiUnreachable && !quickDictionary.data;
 
+  const sectionRef = useRef<HTMLElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a lookup from the text mounts a new panel
+  useEffect(() => {
+    if (initialTerm) sectionRef.current?.scrollIntoView({ block: "start" });
+  }, []);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSearch({ word: input.trim(), context: "" });
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <section ref={sectionRef} aria-label="Synonymes" className="flex scroll-mt-5 flex-col gap-4">
       <form onSubmit={handleSubmit}>
-        <InputGroup>
-          <InputGroupInput
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder="Chercher un synonyme…"
-            aria-label="Mot à rechercher"
-          />
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-        </InputGroup>
+        <Field>
+          <FieldLabel htmlFor="synonym-term">Synonymes d'un mot</FieldLabel>
+          <InputGroup>
+            <InputGroupInput
+              id="synonym-term"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              autoCapitalize="none"
+            />
+            <InputGroupButton type="submit">Chercher</InputGroupButton>
+          </InputGroup>
+        </Field>
       </form>
 
       {!search.word && (
-        <p className="text-sm text-muted-foreground">
-          Placez le curseur sur un mot puis appuyez sur <kbd className="font-mono">⌘⇧S</kbd> : les
-          synonymes tiendront compte de votre phrase. Vous pouvez aussi saisir un terme ci-dessus.
+        <p className="text-[15px] text-muted-foreground pointer-coarse:hidden">
+          Dans le chapitre, placez le curseur sur un mot et appuyez sur{" "}
+          <kbd className="font-mono text-foreground">⌘⇧S</kbd> : les synonymes tiendront compte de
+          la phrase.
         </p>
       )}
 
@@ -78,12 +83,11 @@ export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
       )}
 
       {search.word && !nothingOffline && (
-        <div className="flex min-h-0 flex-col gap-6 overflow-y-auto pb-4">
+        <div className="flex flex-col gap-6">
           <section className="flex flex-col gap-3">
-            <div className="flex items-center gap-1.5">
-              <SparklesIcon className="size-3.5 text-primary" />
-              <SectionTitle>Dans ce contexte</SectionTitle>
-            </div>
+            <SectionTitle>
+              {search.context ? "Dans votre phrase" : "Suggestions de l'IA"}
+            </SectionTitle>
             {ai.isFetching && !ai.data && (
               <div className="flex flex-col gap-2" role="status">
                 <span className="sr-only">Recherche de synonymes adaptés à votre phrase…</span>
@@ -95,21 +99,21 @@ export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
               <ContextSuggestions suggestions={ai.data} onPick={onPick} />
             )}
             {ai.data?.fallbackReason && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-[15px] text-muted-foreground">
                 {fallbackMessages[ai.data.fallbackReason]}
               </p>
             )}
             {aiUnreachable && (
-              <p className="text-sm text-muted-foreground">
-                Suggestions IA indisponibles hors ligne : voici le dictionnaire.
+              <p className="text-[15px] text-muted-foreground">
+                L'IA est injoignable pour le moment : voici le dictionnaire.
               </p>
             )}
           </section>
 
           <section className="flex flex-col gap-3">
             <SectionTitle>
-              {dictionary.lookedUp !== search.word
-                ? `Dictionnaire · ${dictionary.lookedUp}`
+              {dictionary.lookedUp !== search.word.toLowerCase()
+                ? `Dictionnaire : ${dictionary.lookedUp}`
                 : "Dictionnaire"}
             </SectionTitle>
             {quickDictionary.isFetching && !quickDictionary.data && (
@@ -119,13 +123,13 @@ export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
               <DictionaryResults entries={dictionary.entries} onPick={onPick} />
             )}
             {dictionary.entries.length === 0 && !quickDictionary.isFetching && !ai.isFetching && (
-              <Empty className="border">
+              <Empty className="py-4">
                 <EmptyHeader>
                   <EmptyTitle>Aucun résultat dans le dictionnaire</EmptyTitle>
                   <EmptyDescription>
                     {lemmaDiffers
-                      ? `Le dictionnaire ne connaît ni « ${search.word} » ni « ${lemma} ».`
-                      : `Le dictionnaire ne connaît pas « ${search.word} ».`}
+                      ? `Le dictionnaire ne connaît ni ${quoted(search.word)} ni ${quoted(lemma)}.`
+                      : `Le dictionnaire ne connaît pas ${quoted(search.word)}.`}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
@@ -133,6 +137,6 @@ export function SynonymsPanel({ initialTerm, initialContext, onPick }: Props) {
           </section>
         </div>
       )}
-    </div>
+    </section>
   );
 }

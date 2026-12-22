@@ -18,7 +18,7 @@ export default defineConfig({
       pwaAssets: { disabled: true },
       manifest: {
         id: "/",
-        name: "Writea — atelier d'écriture",
+        name: "Writea, atelier d'écriture",
         short_name: "Writea",
         description: "Écrivez, faites relire et publiez votre œuvre, même hors ligne.",
         lang: "fr",
@@ -27,8 +27,8 @@ export default defineConfig({
         scope: "/",
         display: "standalone",
         orientation: "any",
-        theme_color: "#a57c54",
-        background_color: "#f4f0e4",
+        theme_color: "#17382f",
+        background_color: "#17382f",
         categories: ["productivity", "books"],
         icons: [
           { src: "pwa-64x64.png", sizes: "64x64", type: "image/png" },

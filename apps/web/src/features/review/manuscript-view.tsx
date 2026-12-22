@@ -1,13 +1,15 @@
 import { renderMarkdown } from "@writea/shared/markdown";
 import { applyFrenchTypography } from "@writea/shared/typography";
-import { useEffect, useMemo, useRef } from "react";
-import { offsetsFromRange, rangeFromOffsets, type TextOffsets } from "./text-range";
+import { type RefObject, useEffect, useMemo } from "react";
+import { scrollBehavior } from "@/lib/motion";
+import { offsetsFromRange, quoteFromRange, rangeFromOffsets, type TextOffsets } from "./text-range";
 
 export type TextSelection = TextOffsets & { quote: string; rect: DOMRect };
 
 type Anchor = TextOffsets & { id: string };
 
 type Props = {
+  articleRef: RefObject<HTMLElement | null>;
   markdown: string;
   anchors: Anchor[];
   activeId: string | null;
@@ -16,8 +18,13 @@ type Props = {
 
 const supportsHighlights = () => typeof CSS !== "undefined" && "highlights" in CSS;
 
-export function ManuscriptView({ markdown, anchors, activeId, onSelectionChange }: Props) {
-  const articleRef = useRef<HTMLElement>(null);
+export function ManuscriptView({
+  articleRef,
+  markdown,
+  anchors,
+  activeId,
+  onSelectionChange,
+}: Props) {
   const html = useMemo(() => renderMarkdown(applyFrenchTypography(markdown)), [markdown]);
 
   useEffect(() => {
@@ -39,7 +46,7 @@ export function ManuscriptView({ markdown, anchors, activeId, onSelectionChange 
       CSS.highlights.delete("review-comment");
       CSS.highlights.delete("review-comment-active");
     };
-  }, [anchors, activeId]);
+  }, [articleRef, anchors, activeId]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll only when the active comment changes
   useEffect(() => {
@@ -47,7 +54,8 @@ export function ManuscriptView({ markdown, anchors, activeId, onSelectionChange 
     const anchor = anchors.find((candidate) => candidate.id === activeId);
     if (!root || !anchor || anchor.end <= anchor.start) return;
     const rect = rangeFromOffsets(root, anchor)?.getBoundingClientRect();
-    if (rect) window.scrollBy({ top: rect.top - window.innerHeight / 3, behavior: "smooth" });
+    if (rect)
+      window.scrollBy({ top: rect.top - window.innerHeight / 3, behavior: scrollBehavior() });
   }, [activeId]);
 
   useEffect(() => {
@@ -60,7 +68,7 @@ export function ManuscriptView({ markdown, anchors, activeId, onSelectionChange 
       }
       const range = selection.getRangeAt(0);
       if (!root.contains(range.commonAncestorContainer)) return onSelectionChange(null);
-      const quote = range.toString().trim();
+      const quote = quoteFromRange(range);
       if (!quote) return onSelectionChange(null);
       onSelectionChange({
         ...offsetsFromRange(root, range),
@@ -70,12 +78,12 @@ export function ManuscriptView({ markdown, anchors, activeId, onSelectionChange 
     }
     document.addEventListener("selectionchange", handleSelection);
     return () => document.removeEventListener("selectionchange", handleSelection);
-  }, [onSelectionChange]);
+  }, [articleRef, onSelectionChange]);
 
   return (
     <article
       ref={articleRef}
-      className="manuscript"
+      className="manuscript touch-manipulation"
       lang="fr"
       // biome-ignore lint/security/noDangerouslySetInnerHtml: renderMarkdown escapes raw HTML
       dangerouslySetInnerHTML={{ __html: html }}

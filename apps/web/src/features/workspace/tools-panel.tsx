@@ -1,9 +1,8 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export type ToolTab = "synonyms" | "versions" | "reviews";
+export type ToolTab = "margin" | "versions";
 
 type Props = {
   docked: boolean;
@@ -11,34 +10,39 @@ type Props = {
   tab: ToolTab;
   onOpenChange(open: boolean): void;
   onTabChange(tab: ToolTab): void;
-  tabs: { value: ToolTab; label: string; icon: LucideIcon; badge?: number; content: ReactNode }[];
+  tabs: { value: ToolTab; label: string; count?: number; content: ReactNode }[];
 };
 
-const isToolTab = (value: string): value is ToolTab =>
-  value === "synonyms" || value === "versions" || value === "reviews";
+const isToolTab = (value: string): value is ToolTab => value === "margin" || value === "versions";
 
 function PanelTabs({ tab, onTabChange, tabs }: Omit<Props, "docked" | "open" | "onOpenChange">) {
   return (
     <Tabs
       value={tab}
       onValueChange={(value) => isToolTab(value) && onTabChange(value)}
-      className="flex min-h-0 flex-1 flex-col gap-4"
+      className="min-h-0 flex-1 gap-0"
     >
-      <TabsList className="w-full">
-        {tabs.map(({ value, label, icon: Icon, badge }) => (
-          <TabsTrigger key={value} value={value} className="gap-1.5">
-            <Icon />
-            {label}
-            {badge ? (
-              <span className="grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.65rem] leading-4 text-primary-foreground">
-                {badge}
-              </span>
-            ) : null}
-          </TabsTrigger>
-        ))}
-      </TabsList>
+      <div className="px-5">
+        <TabsList>
+          {tabs.map(({ value, label, count }) => (
+            <TabsTrigger key={value} value={value}>
+              {label}
+              {count ? (
+                <span className="text-remark">
+                  <span aria-hidden>({count})</span>
+                  <span className="sr-only">, {count} à traiter</span>
+                </span>
+              ) : null}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
       {tabs.map(({ value, content }) => (
-        <TabsContent key={value} value={value} className="flex min-h-0 flex-col">
+        <TabsContent
+          key={value}
+          value={value}
+          className="flex min-h-0 flex-col gap-10 overflow-y-auto px-5 pt-5 pb-8 focus-visible:ring-inset"
+        >
           {content}
         </TabsContent>
       ))}
@@ -49,7 +53,7 @@ function PanelTabs({ tab, onTabChange, tabs }: Omit<Props, "docked" | "open" | "
 export function ToolsPanel({ docked, open, onOpenChange, ...tabsProps }: Props) {
   if (docked) {
     return open ? (
-      <aside className="flex w-80 shrink-0 flex-col border-l bg-sidebar p-4 text-sidebar-foreground">
+      <aside aria-label="Marge" className="flex w-80 shrink-0 flex-col pt-3">
         <PanelTabs {...tabsProps} />
       </aside>
     ) : null;
@@ -57,9 +61,9 @@ export function ToolsPanel({ docked, open, onOpenChange, ...tabsProps }: Props) 
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex flex-col gap-0 p-4 pt-12">
-        <SheetHeader className="sr-only">
-          <SheetTitle>Outils</SheetTitle>
+      <SheetContent side="right" className="gap-2 pt-4">
+        <SheetHeader className="flex h-8 justify-center px-5">
+          <SheetTitle>Marge du chapitre</SheetTitle>
         </SheetHeader>
         <PanelTabs {...tabsProps} />
       </SheetContent>

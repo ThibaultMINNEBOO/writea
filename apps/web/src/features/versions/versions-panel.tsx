@@ -1,6 +1,7 @@
-import { EllipsisIcon, HistoryIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
+import { EllipsisIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { toast } from "sonner";
+import { LoadError } from "@/components/load-error";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,7 +12,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -20,25 +20,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/components/ui/input-group";
+import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { OfflineUnavailable } from "@/features/offline/offline-unavailable";
 import { useOnlineStatus } from "@/hooks/use-online-status";
-import { formatDate, pluralize } from "@/lib/format";
+import { formatDate, pluralize, quoted } from "@/lib/format";
 import { useCreateVersion, useDeleteVersion, useRestoreVersion, useVersions } from "./queries";
 
 type Props = {
@@ -56,7 +45,7 @@ export function VersionsPanel({
   onRestored,
   renderShare,
 }: Props) {
-  const { data: versions, isPending, fetchStatus } = useVersions(chapterId);
+  const { data: versions, isPending, isError, fetchStatus, refetch } = useVersions(chapterId);
   const online = useOnlineStatus();
   const createVersion = useCreateVersion(chapterId);
   const restoreVersion = useRestoreVersion(chapterId, workId);
@@ -71,7 +60,7 @@ export function VersionsPanel({
     createVersion.mutate(label.trim() || fallback, {
       onSuccess: () => {
         setLabel("");
-        toast.success("Version figée");
+        toast.success("Version gardée");
       },
     });
   }
@@ -82,7 +71,7 @@ export function VersionsPanel({
     restoreVersion.mutate(toRestore.id, {
       onSuccess: () => {
         onRestored();
-        toast.success(`« ${toRestore.label} » restaurée`, {
+        toast.success(`${quoted(toRestore.label)} restaurée`, {
           description: "Votre texte précédent a été conservé dans une version.",
         });
       },
@@ -91,26 +80,24 @@ export function VersionsPanel({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <form onSubmit={handleCreate}>
         <Field>
-          <FieldLabel htmlFor="version-label">Figer l'état actuel</FieldLabel>
+          <FieldLabel htmlFor="version-label">Garder une version du chapitre</FieldLabel>
           <InputGroup>
             <InputGroupInput
               id="version-label"
               value={label}
               onChange={(event) => setLabel(event.target.value)}
-              placeholder="Premier jet, avant relecture…"
+              placeholder="Premier jet"
               maxLength={120}
             />
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton type="submit" disabled={createVersion.isPending || !online}>
-                {createVersion.isPending ? <Spinner /> : "Figer"}
-              </InputGroupButton>
-            </InputGroupAddon>
+            <InputGroupButton type="submit" disabled={createVersion.isPending || !online}>
+              {createVersion.isPending ? <Spinner /> : "Garder"}
+            </InputGroupButton>
           </InputGroup>
           <FieldDescription>
-            Une version est un instantané que vous pouvez restaurer ou partager pour relecture.
+            Vous pourrez la restaurer ou la faire relire. Sans nom, elle porte la date du jour.
           </FieldDescription>
         </Field>
       </form>
@@ -118,43 +105,54 @@ export function VersionsPanel({
       {!versions && fetchStatus === "paused" && (
         <OfflineUnavailable title="Versions indisponibles hors ligne" />
       )}
-      {isPending && fetchStatus !== "paused" && <Skeleton className="h-20 w-full" />}
+      {isError && !versions && (
+        <LoadError title="Les versions n'ont pas pu être chargées" onRetry={() => void refetch()} />
+      )}
+      {isPending && fetchStatus !== "paused" && (
+        <div role="status">
+          <span className="sr-only">Chargement des versions</span>
+          <Skeleton className="h-20 w-full" />
+        </div>
+      )}
 
       {versions?.length === 0 && (
-        <Empty className="border">
+        <Empty>
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <HistoryIcon />
-            </EmptyMedia>
-            <EmptyTitle>Aucune version</EmptyTitle>
+            <EmptyTitle>Aucune version gardée</EmptyTitle>
             <EmptyDescription>
-              Figez votre chapitre avant une réécriture importante.
+              Gardez-en une avant de réécrire un passage : vous pourrez revenir en arrière.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
       )}
 
       {versions && versions.length > 0 && (
-        <ol className="flex min-h-0 flex-col gap-2 overflow-y-auto pb-4">
+        <ol className="flex flex-col border-t">
           {versions.map((version) => (
-            <li key={version.id} className="flex flex-col gap-2 rounded-md border bg-card p-3">
+            <li key={version.id} className="flex flex-col gap-2 border-b py-3">
               <div className="flex items-start gap-2">
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm font-medium">{version.label}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {formatDate(version.createdAt)} · {pluralize(version.wordCount, "mot")}
+                  <span className="text-base leading-snug font-medium break-words">
+                    {version.label}
+                  </span>
+                  <span className="text-[13px] text-muted-foreground">
+                    {formatDate(version.createdAt)}, {pluralize(version.wordCount, "mot")}
                   </span>
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon-xs" aria-label="Actions sur la version">
-                      <EllipsisIcon />
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={`Actions pour ${version.label}`}
+                    >
+                      <EllipsisIcon aria-hidden />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuGroup>
                       <DropdownMenuItem disabled={!online} onSelect={() => setToRestore(version)}>
-                        <RotateCcwIcon />
+                        <RotateCcwIcon aria-hidden />
                         Restaurer
                       </DropdownMenuItem>
                       <DropdownMenuItem
@@ -162,7 +160,7 @@ export function VersionsPanel({
                         disabled={!online}
                         onSelect={() => deleteVersion.mutate(version.id)}
                       >
-                        <Trash2Icon />
+                        <Trash2Icon aria-hidden />
                         Supprimer
                       </DropdownMenuItem>
                     </DropdownMenuGroup>
@@ -170,9 +168,9 @@ export function VersionsPanel({
                 </DropdownMenu>
               </div>
               {version.openComments > 0 && (
-                <Badge variant="secondary" className="self-start">
+                <p className="text-[13px] text-remark">
                   {pluralize(version.openComments, "commentaire")} à traiter
-                </Badge>
+                </p>
               )}
               {renderShare?.(version)}
             </li>
@@ -183,15 +181,15 @@ export function VersionsPanel({
       <AlertDialog open={toRestore !== null} onOpenChange={(open) => !open && setToRestore(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Restaurer « {toRestore?.label} » ?</AlertDialogTitle>
+            <AlertDialogTitle>Restaurer {quoted(toRestore?.label)} ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Le texte actuel du chapitre sera remplacé. Il reste récupérable : une version
-              automatique est créée juste avant la restauration.
+              Le texte actuel du chapitre sera remplacé. Writea en garde une version juste avant,
+              vous pourrez donc y revenir.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={handleRestore}>Restaurer</AlertDialogAction>
+            <AlertDialogAction onClick={handleRestore}>Restaurer la version</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

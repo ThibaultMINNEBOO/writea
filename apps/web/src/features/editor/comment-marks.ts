@@ -71,12 +71,11 @@ export function commentMarks(onSelect: (id: string) => void): Extension {
     }),
     EditorView.baseTheme({
       ".cm-comment-mark": {
-        backgroundColor: "color-mix(in oklab, var(--primary) 16%, transparent)",
-        borderBottom: "2px solid color-mix(in oklab, var(--primary) 70%, transparent)",
+        borderBottom: "2px solid var(--remark)",
         cursor: "pointer",
       },
       ".cm-comment-flash": {
-        backgroundColor: "color-mix(in oklab, var(--primary) 45%, transparent)",
+        backgroundColor: "var(--remark-soft)",
         borderRadius: "2px",
       },
     }),
