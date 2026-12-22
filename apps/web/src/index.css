@@ -243,6 +243,11 @@
   background-color: color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
+::highlight(review-passage) {
+  background-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  text-decoration: underline 2px var(--gilt);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

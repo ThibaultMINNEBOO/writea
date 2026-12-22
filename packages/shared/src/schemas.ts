@@ -32,11 +32,13 @@ export const versionCreate = z.object({
   content: z.string().max(500_000).optional(),
 });
 
+export const QUOTE_MAX_LENGTH = 2000;
+
 export const commentCreate = z
   .object({
     reviewerName: z.string().trim().min(1, "Votre nom est requis").max(80),
     body: z.string().trim().min(1, "Le commentaire est vide").max(5000),
-    quote: z.string().max(2000),
+    quote: z.string().max(QUOTE_MAX_LENGTH),
     startOffset: z.number().int().min(0),
     endOffset: z.number().int().min(0),
   })

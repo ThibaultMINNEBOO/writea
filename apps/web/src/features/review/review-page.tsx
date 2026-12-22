@@ -1,5 +1,5 @@
 import { MessageSquarePlusIcon } from "lucide-react";
-import { type PointerEvent, useMemo, useState } from "react";
+import { type PointerEvent, useCallback, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { LoadError } from "@/components/load-error";
 import { Logo } from "@/components/logo";
@@ -15,7 +15,9 @@ import { cn } from "@/lib/utils";
 import { commentButtonPlacement } from "./comment-button-placement";
 import { CommentDialog, type CommentDraft } from "./comment-dialog";
 import { ManuscriptView, type TextSelection } from "./manuscript-view";
+import { PassageBar } from "./passage-bar";
 import { useSharedVersion } from "./queries";
+import { useTouchPassage } from "./use-touch-passage";
 
 function ReviewHeader() {
   return (
@@ -36,6 +38,9 @@ export function ReviewPage() {
   const touchScreen = useMediaQuery("(pointer: coarse)");
   const [draft, setDraft] = useState<CommentDraft | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const articleRef = useRef<HTMLElement>(null);
+  const choosing = touchScreen && data !== undefined && draft === null;
+  const { passage, setPassage, expandToSentence } = useTouchPassage(articleRef, choosing);
 
   const anchors = useMemo(
     () =>
@@ -47,11 +52,14 @@ export function ReviewPage() {
     [data?.comments],
   );
 
-  const placement = selection
-    ? commentButtonPlacement(selection.rect, window.scrollY, touchScreen)
-    : null;
+  const handleSelection = useCallback(
+    (next: TextSelection | null) => {
+      if (!touchScreen) return setSelection(next);
+      if (next) setPassage({ start: next.start, end: next.end, quote: next.quote });
+    },
+    [touchScreen, setPassage],
+  );
 
-  /** Opens the dialog on press: on touch screens the tap would otherwise clear the selection. */
   function commentSelection(event: PointerEvent<HTMLButtonElement>, current: CommentDraft) {
     event.preventDefault();
     openDraft(current);
@@ -97,7 +105,12 @@ export function ReviewPage() {
   return (
     <>
       <ReviewHeader />
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-8 pb-28 sm:px-6 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div
+        className={cn(
+          "mx-auto grid max-w-6xl gap-12 px-5 pt-8 pb-28 sm:px-6 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_20rem]",
+          passage && "pb-56",
+        )}
+      >
         <main className="mx-auto w-full max-w-[42rem] lg:mx-0">
           {isPending || !data ? (
             <div role="status" className="flex flex-col gap-4">
@@ -119,13 +132,19 @@ export function ReviewPage() {
                   Version {quoted(data.label)} du {formatDate(data.createdAt)},{" "}
                   {pluralize(data.wordCount, "mot")}
                 </p>
-                <p>Sélectionnez un passage pour le commenter. L'auteur recevra vos remarques.</p>
+                <p>
+                  {touchScreen
+                    ? "Pour commenter un passage, touchez son premier mot, puis le dernier."
+                    : "Sélectionnez un passage pour le commenter."}{" "}
+                  L'auteur recevra vos remarques.
+                </p>
               </div>
               <ManuscriptView
+                articleRef={articleRef}
                 markdown={data.content}
                 anchors={anchors}
                 activeId={activeId}
-                onSelectionChange={setSelection}
+                onSelectionChange={handleSelection}
               />
             </>
           )}
@@ -187,11 +206,11 @@ export function ReviewPage() {
         </aside>
       </div>
 
-      {selection && placement?.mode === "floating" && (
+      {selection && (
         <Button
           size="sm"
           className="absolute z-20 -translate-x-1/2 shadow-lg"
-          style={{ top: placement.top, left: placement.left }}
+          style={commentButtonPlacement(selection.rect, window.scrollY)}
           onPointerDown={(event) => commentSelection(event, selection)}
           onClick={() => openDraft(selection)}
         >
@@ -200,21 +219,24 @@ export function ReviewPage() {
         </Button>
       )}
 
-      {selection && placement?.mode === "docked" && (
-        <div className="fixed inset-x-0 bottom-0 z-20 flex justify-center px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <Button
-            size="lg"
-            className="w-full max-w-sm shadow-lg"
-            onPointerDown={(event) => commentSelection(event, selection)}
-            onClick={() => openDraft(selection)}
-          >
-            <MessageSquarePlusIcon aria-hidden />
-            Commenter la sélection
-          </Button>
-        </div>
+      {choosing && passage && (
+        <PassageBar
+          quote={passage.quote}
+          onExpand={expandToSentence}
+          onClear={() => setPassage(null)}
+          onComment={() => openDraft(passage)}
+        />
       )}
 
-      <CommentDialog token={token} draft={draft} onClose={() => setDraft(null)} />
+      <CommentDialog
+        token={token}
+        draft={draft}
+        onClose={() => setDraft(null)}
+        onSent={() => {
+          setDraft(null);
+          setPassage(null);
+        }}
+      />
     </>
   );
 }

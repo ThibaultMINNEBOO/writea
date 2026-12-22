@@ -23,9 +23,10 @@ type Props = {
   token: string;
   draft: CommentDraft | null;
   onClose(): void;
+  onSent(): void;
 };
 
-export function CommentDialog({ token, draft, onClose }: Props) {
+export function CommentDialog({ token, draft, onClose, onSent }: Props) {
   const [reviewerName, setReviewerName] = usePersistedState("writea:reviewer", "");
   const [body, setBody] = useState("");
   const addComment = useAddReviewComment(token);
@@ -44,7 +45,7 @@ export function CommentDialog({ token, draft, onClose }: Props) {
       {
         onSuccess: () => {
           setBody("");
-          onClose();
+          onSent();
         },
       },
     );
