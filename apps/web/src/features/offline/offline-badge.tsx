@@ -10,12 +10,17 @@ export function OfflineBadge() {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Badge variant="secondary" className="gap-1">
-          <CloudOffIcon />
-          Hors ligne
+        <Badge variant="warning" asChild>
+          <button
+            type="button"
+            className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <CloudOffIcon aria-hidden />
+            Hors ligne
+          </button>
         </Badge>
       </TooltipTrigger>
-      <TooltipContent className="max-w-64">
+      <TooltipContent>
         Vos modifications sont gardées sur cet appareil et seront synchronisées au retour du réseau.
       </TooltipContent>
     </Tooltip>

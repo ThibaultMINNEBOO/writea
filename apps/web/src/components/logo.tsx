@@ -2,22 +2,36 @@ import { FeatherIcon } from "lucide-react";
 import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 
-function LogoMark({ className }: { className?: string }) {
+const markClass = "flex items-center gap-2 font-heading text-xl font-bold";
+
+function LogoMark() {
   return (
-    <span className={cn("flex items-center gap-2", className)}>
-      <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-        <FeatherIcon className="size-4.5 -rotate-12" />
-      </span>
-      <span className="font-heading text-xl font-semibold tracking-tight">Writea</span>
-    </span>
+    <>
+      <FeatherIcon aria-hidden className="size-5 text-gilt" />
+      Writea
+    </>
   );
 }
 
 export function Logo({ linked = true, className }: { linked?: boolean; className?: string }) {
-  if (!linked) return <LogoMark className={className} />;
+  if (!linked) {
+    return (
+      <span className={cn(markClass, className)}>
+        <LogoMark />
+      </span>
+    );
+  }
   return (
-    <Link to="/" aria-label="Writea, accueil">
-      <LogoMark className={className} />
+    <Link
+      to="/"
+      aria-label="Writea, accueil"
+      className={cn(
+        markClass,
+        "min-h-11 transition-colors duration-300 hover:text-gilt",
+        className,
+      )}
+    >
+      <LogoMark />
     </Link>
   );
 }

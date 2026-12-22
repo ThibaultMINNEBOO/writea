@@ -4,40 +4,43 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
 const themes = [
-  { value: "light", label: "Clair", icon: SunIcon },
   { value: "dark", label: "Sombre", icon: MoonIcon },
-  { value: "system", label: "Système", icon: MonitorIcon },
+  { value: "light", label: "Clair", icon: SunIcon },
+  { value: "system", label: "Comme l'appareil", icon: MonitorIcon },
 ] as const;
 
-export function ThemeToggle() {
+export function ThemeMenuItems() {
   const { theme, setTheme } = useTheme();
 
   return (
+    <DropdownMenuRadioGroup value={theme ?? "dark"} onValueChange={setTheme}>
+      {themes.map(({ value, label, icon: Icon }) => (
+        <DropdownMenuRadioItem key={value} value={value}>
+          <Icon aria-hidden />
+          {label}
+        </DropdownMenuRadioItem>
+      ))}
+    </DropdownMenuRadioGroup>
+  );
+}
+
+export function ThemeToggle({ className }: { className?: string }) {
+  return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Changer de thème">
-          <SunIcon className="scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-          <MoonIcon className="absolute scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+        <Button variant="ghost" size="icon" aria-label="Changer de thème" className={className}>
+          <SunIcon aria-hidden className="dark:hidden" />
+          <MoonIcon aria-hidden className="hidden dark:block" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuGroup>
-          <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
-            {themes.map(({ value, label, icon: Icon }) => (
-              <DropdownMenuRadioItem key={value} value={value}>
-                <Icon />
-                {label}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
+        <ThemeMenuItems />
       </DropdownMenuContent>
     </DropdownMenu>
   );

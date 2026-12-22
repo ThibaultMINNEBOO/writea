@@ -30,21 +30,17 @@ export function ShareControls({ chapterId, version }: Props) {
         disabled={share.isPending || !online}
         onClick={() => share.mutate(version.id, { onSuccess: ({ token }) => copyLink(token) })}
       >
-        {share.isPending ? (
-          <Spinner data-icon="inline-start" />
-        ) : (
-          <Share2Icon data-icon="inline-start" />
-        )}
-        Partager pour relecture
+        {share.isPending ? <Spinner /> : <Share2Icon aria-hidden />}
+        Faire relire par lien
       </Button>
     );
   }
 
   const token = version.shareToken;
   return (
-    <div className="flex gap-1">
+    <div className="flex flex-wrap gap-2">
       <Button variant="secondary" size="xs" onClick={() => copyLink(token)}>
-        <CopyIcon data-icon="inline-start" />
+        <CopyIcon aria-hidden />
         Copier le lien
       </Button>
       <Button
@@ -52,10 +48,12 @@ export function ShareControls({ chapterId, version }: Props) {
         size="xs"
         disabled={revoke.isPending || !online}
         onClick={() =>
-          revoke.mutate(version.id, { onSuccess: () => toast.success("Partage désactivé") })
+          revoke.mutate(version.id, {
+            onSuccess: () => toast.success("Le lien de relecture ne fonctionne plus"),
+          })
         }
       >
-        <Link2OffIcon data-icon="inline-start" />
+        <Link2OffIcon aria-hidden />
         Arrêter le partage
       </Button>
     </div>

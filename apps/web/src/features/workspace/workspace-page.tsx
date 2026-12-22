@@ -1,18 +1,10 @@
-import {
-  BookDownIcon,
-  BookOpenTextIcon,
-  HistoryIcon,
-  MessagesSquareIcon,
-  MinimizeIcon,
-  PanelRightIcon,
-} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Navigate, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 import { toast } from "sonner";
+import { LoadError } from "@/components/load-error";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
-import { Toggle } from "@/components/ui/toggle";
 import { ChapterEditor, type ChapterEditorHandle } from "@/features/editor/chapter-editor";
 import { OfflineUnavailable } from "@/features/offline/offline-unavailable";
 import { useChapterComments } from "@/features/review/queries";
@@ -20,10 +12,10 @@ import { ReviewsPanel } from "@/features/review/reviews-panel";
 import { ShareControls } from "@/features/review/share-controls";
 import { SynonymsPanel } from "@/features/synonyms/synonyms-panel";
 import { VersionsPanel } from "@/features/versions/versions-panel";
-import { useOnlineStatus } from "@/hooks/use-online-status";
+import { usePageTitle } from "@/hooks/use-page-title";
 import { usePersistedState } from "@/hooks/use-persisted-state";
 import { useResponsivePanel } from "@/hooks/use-responsive-panel";
-import { epubUrl } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { ChapterSidebar } from "./chapter-sidebar";
 import { useWork } from "./queries";
 import { ToolsPanel, type ToolTab } from "./tools-panel";
@@ -31,15 +23,15 @@ import { WorkspaceHeader } from "./workspace-header";
 
 export function WorkspacePage() {
   const { workId = "", chapterId } = useParams();
-  const { data: work, error, fetchStatus } = useWork(workId);
+  const { data: work, error, fetchStatus, refetch } = useWork(workId);
+  usePageTitle(work?.title);
   const sidebar = useResponsivePanel("writea:sidebar", "(min-width: 768px)");
   const [typewriter, setTypewriter] = usePersistedState("writea:typewriter", false);
   const [focusMode, setFocusMode] = useState(false);
-  const tools = useResponsivePanel("writea:tools", "(min-width: 1024px)");
+  const tools = useResponsivePanel("writea:tools", "(min-width: 1200px)");
   const [toolTab, setToolTab] = useState<ToolTab>("synonyms");
   const [lookup, setLookup] = useState({ term: "", context: "", id: 0 });
   const editorRef = useRef<ChapterEditorHandle>(null);
-  const online = useOnlineStatus();
   const { data: comments } = useChapterComments(chapterId ?? "");
   const openComments = comments?.filter((comment) => !comment.resolvedAt).length ?? 0;
   const quotedComments = useMemo(
@@ -87,19 +79,34 @@ export function WorkspacePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  if (error) return <Navigate to="/" replace />;
+  if (error instanceof ApiError && error.status === 404) return <Navigate to="/" replace />;
+  if (error && !work) {
+    return (
+      <main className="mx-auto grid h-svh max-w-lg place-items-center p-4">
+        <LoadError title="L'œuvre n'a pas pu être chargée" onRetry={() => void refetch()}>
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/">Bibliothèque</Link>
+          </Button>
+        </LoadError>
+      </main>
+    );
+  }
   if (!work && fetchStatus === "paused") {
     return (
-      <div className="grid h-svh place-items-center p-4">
+      <main className="mx-auto flex h-svh max-w-lg flex-col items-start justify-center gap-4 p-4">
         <OfflineUnavailable title="Œuvre indisponible hors ligne" />
-      </div>
+        <Button variant="outline" asChild>
+          <Link to="/">Bibliothèque</Link>
+        </Button>
+      </main>
     );
   }
   if (!work) {
     return (
-      <div className="grid h-svh place-items-center">
-        <Spinner />
-      </div>
+      <main className="flex h-svh items-center justify-center gap-3 text-muted-foreground">
+        <Spinner aria-hidden />
+        Ouverture de l'œuvre…
+      </main>
     );
   }
 
@@ -112,42 +119,15 @@ export function WorkspacePage() {
     <div className="flex h-svh flex-col">
       {!focusMode && (
         <WorkspaceHeader
+          workId={work.id}
           title={work.title}
           sidebarOpen={sidebar.open}
+          toolsOpen={tools.open}
           typewriter={typewriter}
           onToggleSidebar={() => sidebar.setOpen(!sidebar.open)}
+          onToggleTools={tools.setOpen}
           onToggleTypewriter={() => setTypewriter(!typewriter)}
           onEnterFocus={() => setFocusMode(true)}
-          actions={
-            <>
-              {online ? (
-                <Button variant="ghost" size="sm" asChild>
-                  <a href={epubUrl(work.id)} download aria-label="Exporter en EPUB">
-                    <BookDownIcon data-icon="inline-start" />
-                    <span className="hidden sm:inline">EPUB</span>
-                  </a>
-                </Button>
-              ) : (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled
-                  aria-label="Export EPUB indisponible hors ligne"
-                >
-                  <BookDownIcon data-icon="inline-start" />
-                  <span className="hidden sm:inline">EPUB</span>
-                </Button>
-              )}
-              <Toggle
-                size="sm"
-                pressed={tools.open}
-                onPressedChange={tools.setOpen}
-                aria-label="Outils"
-              >
-                <PanelRightIcon />
-              </Toggle>
-            </>
-          }
         />
       )}
       <div className="flex min-h-0 flex-1">
@@ -156,14 +136,14 @@ export function WorkspacePage() {
             sidebar.open && <ChapterSidebar work={work} activeId={chapterId} />
           ) : (
             <Sheet open={sidebar.open} onOpenChange={sidebar.setOpen}>
-              <SheetContent side="left" className="w-72 gap-0 p-0">
+              <SheetContent side="left" className="gap-0">
                 <SheetHeader className="sr-only">
                   <SheetTitle>Chapitres</SheetTitle>
                 </SheetHeader>
                 <ChapterSidebar
                   work={work}
                   activeId={chapterId}
-                  className="w-full border-r-0 pt-8"
+                  className="w-full border-r-0 pt-10"
                   onNavigate={() => sidebar.setOpen(false)}
                 />
               </SheetContent>
@@ -175,9 +155,8 @@ export function WorkspacePage() {
               variant="ghost"
               size="sm"
               onClick={() => setFocusMode(false)}
-              className="absolute top-3 right-3 z-10 opacity-20 transition-opacity hover:opacity-100"
+              className="absolute top-3 right-3 z-10"
             >
-              <MinimizeIcon data-icon="inline-start" />
               Quitter le mode focus
             </Button>
           )}
@@ -206,7 +185,6 @@ export function WorkspacePage() {
               {
                 value: "synonyms",
                 label: "Synonymes",
-                icon: BookOpenTextIcon,
                 content: (
                   <SynonymsPanel
                     key={lookup.id}
@@ -221,7 +199,6 @@ export function WorkspacePage() {
                     {
                       value: "versions" as const,
                       label: "Versions",
-                      icon: HistoryIcon,
                       content: (
                         <VersionsPanel
                           workId={work.id}
@@ -237,8 +214,7 @@ export function WorkspacePage() {
                     {
                       value: "reviews" as const,
                       label: "Relecture",
-                      icon: MessagesSquareIcon,
-                      badge: openComments,
+                      count: openComments,
                       content: (
                         <ReviewsPanel
                           chapterId={chapterId}

@@ -35,24 +35,26 @@ export function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" aria-label="Mon compte">
-          <UserIcon />
+          <UserIcon aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel className="flex flex-col">
           <span>{user.name}</span>
-          <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
+          <span className="truncate text-[13px] font-normal text-muted-foreground">
+            {user.email}
+          </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           {canPrompt && !isInstalled && (
             <DropdownMenuItem onSelect={() => void install()}>
-              <MonitorDownIcon />
+              <MonitorDownIcon aria-hidden />
               Installer l'application
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onSelect={signOut}>
-            <LogOutIcon />
+            <LogOutIcon aria-hidden />
             Se déconnecter
           </DropdownMenuItem>
         </DropdownMenuGroup>

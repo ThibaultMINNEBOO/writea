@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { quoted } from "@/lib/format";
 import type { DictionaryEntry } from "./queries";
 
 type Props = { entries: DictionaryEntry[]; onPick(synonym: string): void };
@@ -9,22 +10,22 @@ export function DictionaryResults({ entries, onPick }: Props) {
       {entries.map((entry) =>
         entry.meanings.map((meaning) => (
           <section key={meaning.id} className="flex flex-col gap-2">
-            <h4 className="text-sm">
-              <span className="font-heading font-semibold">{entry.word}</span>
+            <h4 className="text-[15px]">
+              <span className="font-semibold">{entry.word}</span>
               {meaning.partOfSpeech && (
-                <span className="ml-2 text-xs text-muted-foreground italic">
+                <span className="ml-2 text-[13px] text-muted-foreground italic">
                   {meaning.partOfSpeech}
                 </span>
               )}
             </h4>
-            <ul className="flex flex-wrap gap-1.5">
+            <ul className="flex flex-wrap gap-2">
               {meaning.synonyms.map((synonym) => (
                 <li key={synonym}>
                   <Button
-                    variant="outline"
-                    size="xs"
+                    variant="word"
+                    size="word"
                     onClick={() => onPick(synonym)}
-                    title={`Remplacer par « ${synonym} »`}
+                    title={`Remplacer par ${quoted(synonym)}`}
                   >
                     {synonym}
                   </Button>

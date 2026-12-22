@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
+import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { claimDraft, isDraftClaimed, readDraft, writeDraft } from "@/features/offline/drafts";
 import { OfflineUnavailable } from "@/features/offline/offline-unavailable";
@@ -71,19 +72,31 @@ function useChapterForEditing(chapterId: string) {
 }
 
 export function ChapterEditor({ chapterId, ...props }: Props) {
-  const { data: chapter, fetchStatus, ready } = useChapterForEditing(chapterId);
+  const { data: chapter, fetchStatus, isError, refetch, ready } = useChapterForEditing(chapterId);
 
   if (!chapter && fetchStatus === "paused") {
     return (
-      <div className="mx-auto w-full max-w-[68ch] px-6 py-12">
+      <div className="mx-auto w-full max-w-[42rem] px-5 py-12 sm:px-6">
         <OfflineUnavailable title="Chapitre indisponible hors ligne" />
+      </div>
+    );
+  }
+
+  if (!chapter && isError) {
+    return (
+      <div className="mx-auto w-full max-w-[42rem] px-5 py-12 sm:px-6">
+        <LoadError title="Le chapitre n'a pas pu être chargé" onRetry={() => void refetch()} />
       </div>
     );
   }
 
   if (!chapter || !ready) {
     return (
-      <div className="mx-auto flex w-full max-w-[68ch] flex-col gap-4 px-6 py-12">
+      <div
+        role="status"
+        className="mx-auto flex w-full max-w-[42rem] flex-col gap-4 px-5 py-12 sm:px-6"
+      >
+        <span className="sr-only">Chargement du chapitre</span>
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-5 w-full" />
         <Skeleton className="h-5 w-full" />

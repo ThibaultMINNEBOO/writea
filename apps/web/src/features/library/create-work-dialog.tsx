@@ -22,7 +22,7 @@ import { useCreateWork } from "./queries";
 
 const read = (form: FormData, name: string) => String(form.get(name) ?? "");
 
-export function CreateWorkDialog() {
+export function CreateWorkDialog({ variant = "default" }: { variant?: "default" | "outline" }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { user } = useCurrentUser();
@@ -51,27 +51,27 @@ export function CreateWorkDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button disabled={!online}>
-          <PlusIcon data-icon="inline-start" />
+        <Button variant={variant} disabled={!online}>
+          <PlusIcon aria-hidden data-icon="inline-start" />
           Nouvelle œuvre
         </Button>
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           <DialogHeader>
-            <DialogTitle>Commencer une nouvelle œuvre</DialogTitle>
+            <DialogTitle>Nouvelle œuvre</DialogTitle>
             <DialogDescription>
-              Un titre suffit pour démarrer, vous pourrez tout modifier plus tard.
+              Le titre et le nom d'auteur figureront sur l'export EPUB et les pages de relecture.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>
-            <Field data-invalid={createWork.isError}>
+            <Field>
               <FieldLabel htmlFor="title">Titre</FieldLabel>
               <Input id="title" name="title" required autoFocus />
-              {createWork.error && <FieldError>{createWork.error.message}</FieldError>}
+              <FieldError>{createWork.error?.message}</FieldError>
             </Field>
             <Field>
-              <FieldLabel htmlFor="subtitle">Sous-titre</FieldLabel>
+              <FieldLabel htmlFor="subtitle">Sous-titre (facultatif)</FieldLabel>
               <Input id="subtitle" name="subtitle" />
             </Field>
             <Field>
@@ -79,7 +79,7 @@ export function CreateWorkDialog() {
               <Input id="author" name="author" defaultValue={user?.name} required />
             </Field>
             <Field>
-              <FieldLabel htmlFor="synopsis">Synopsis</FieldLabel>
+              <FieldLabel htmlFor="synopsis">Synopsis (facultatif)</FieldLabel>
               <Textarea id="synopsis" name="synopsis" rows={3} />
             </Field>
           </FieldGroup>
@@ -91,7 +91,7 @@ export function CreateWorkDialog() {
             </DialogClose>
             <Button type="submit" disabled={createWork.isPending}>
               {createWork.isPending && <Spinner data-icon="inline-start" />}
-              Créer
+              Créer l'œuvre
             </Button>
           </DialogFooter>
         </form>

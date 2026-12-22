@@ -25,3 +25,5 @@ export function formatRelative(value: string | Date) {
 
 export const pluralize = (count: number, singular: string, plural = `${singular}s`) =>
   `${formatNumber(count)} ${count > 1 ? plural : singular}`;
+
+export const quoted = (text: string | null | undefined) => `«\u00a0${text ?? ""}\u00a0»`;

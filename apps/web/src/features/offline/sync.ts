@@ -5,6 +5,7 @@ import { workKeys } from "@/features/library/queries";
 import { versionKeys } from "@/features/versions/queries";
 import { chapterKeys, patchWorkChapter, saveChapter } from "@/features/workspace/queries";
 import { ApiError, api, type Chapter, unwrap } from "@/lib/api";
+import { quoted } from "@/lib/format";
 import { type Draft, isDraftClaimed, listDrafts, settleDraft } from "./drafts";
 
 type Push = Pick<Draft, "chapterId" | "workId" | "content" | "baseFingerprint">;
@@ -20,7 +21,7 @@ export async function pushChapterContent(queryClient: QueryClient, push: Push) {
   queryClient.setQueryData(chapterKeys.detail(push.chapterId), saved);
   patchWorkChapter(queryClient, push.workId, saved);
   if (saved.conflictSaved) {
-    toast.info(`« ${saved.title} » avait été modifié ailleurs`, {
+    toast.info(`${quoted(saved.title)} avait été modifié ailleurs`, {
       description:
         "Votre texte hors ligne a été appliqué ; l'ancien est conservé dans les versions.",
       duration: 10_000,
@@ -76,8 +77,8 @@ async function applyReconciliation(
   );
   settleDraft(draft.chapterId, draft.content, serverFingerprint);
   void queryClient.invalidateQueries({ queryKey: versionKeys.list(draft.chapterId) });
-  toast.info(`« ${server.title} » a été modifié sur un autre appareil`, {
-    description: `Le texte le plus récent est affiché ; celui de cet appareil est conservé dans les versions (« ${UNSYNCED_DRAFT_LABEL} »).`,
+  toast.info(`${quoted(server.title)} a été modifié sur un autre appareil`, {
+    description: `Le texte le plus récent est affiché ; celui de cet appareil est conservé dans les versions (${quoted(UNSYNCED_DRAFT_LABEL)}).`,
     duration: 12_000,
   });
   return "preserved";

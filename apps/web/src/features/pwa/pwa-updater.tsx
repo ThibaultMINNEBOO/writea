@@ -17,7 +17,7 @@ export function PwaUpdater() {
 
   useEffect(() => {
     if (!offlineReady) return;
-    toast.success("Writea est prêt à fonctionner hors ligne");
+    toast.success("Writea peut maintenant s'ouvrir hors ligne");
     setOfflineReady(false);
   }, [offlineReady, setOfflineReady]);
 
@@ -26,7 +26,7 @@ export function PwaUpdater() {
     toast("Une nouvelle version de Writea est disponible", {
       id: "pwa-update",
       duration: Number.POSITIVE_INFINITY,
-      description: "Votre texte est enregistré, vous pouvez mettre à jour sans risque.",
+      description: "Votre texte est enregistré. La page se rechargera.",
       action: { label: "Mettre à jour", onClick: () => void updateServiceWorker(true) },
     });
   }, [needRefresh, updateServiceWorker]);

@@ -1,6 +1,7 @@
 import { renderMarkdown } from "@writea/shared/markdown";
 import { applyFrenchTypography } from "@writea/shared/typography";
 import { useEffect, useMemo, useRef } from "react";
+import { scrollBehavior } from "@/lib/motion";
 import { offsetsFromRange, rangeFromOffsets, type TextOffsets } from "./text-range";
 
 export type TextSelection = TextOffsets & { quote: string; rect: DOMRect };
@@ -47,7 +48,8 @@ export function ManuscriptView({ markdown, anchors, activeId, onSelectionChange 
     const anchor = anchors.find((candidate) => candidate.id === activeId);
     if (!root || !anchor || anchor.end <= anchor.start) return;
     const rect = rangeFromOffsets(root, anchor)?.getBoundingClientRect();
-    if (rect) window.scrollBy({ top: rect.top - window.innerHeight / 3, behavior: "smooth" });
+    if (rect)
+      window.scrollBy({ top: rect.top - window.innerHeight / 3, behavior: scrollBehavior() });
   }, [activeId]);
 
   useEffect(() => {

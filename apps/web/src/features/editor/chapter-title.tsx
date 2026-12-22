@@ -21,14 +21,14 @@ export function ChapterTitle({ chapter, workId }: { chapter: Chapter; workId: st
   }
 
   return (
-    <div className="mx-auto w-full max-w-[68ch] px-6 pt-10">
+    <div className="mx-auto w-full max-w-[42rem] px-5 pt-6 sm:px-6 sm:pt-10">
       <input
         aria-label="Titre du chapitre"
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         onBlur={commit}
         onKeyDown={handleKeyDown}
-        className="w-full bg-transparent font-heading text-4xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground"
+        className="rule-double w-full bg-transparent pb-3 font-heading text-[28px] leading-tight font-bold outline-none placeholder:text-muted-foreground focus-visible:border-solid focus-visible:border-gilt sm:text-[32px]"
         placeholder="Titre du chapitre"
       />
     </div>

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { usePersistedState } from "@/hooks/use-persisted-state";
+import { quoted } from "@/lib/format";
 import { useAddReviewComment } from "./queries";
 import type { TextOffsets } from "./text-range";
 
@@ -54,14 +55,12 @@ export function CommentDialog({ token, draft, onClose }: Props) {
       <DialogContent>
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           <DialogHeader>
-            <DialogTitle>Laisser un commentaire</DialogTitle>
+            <DialogTitle>{draft?.quote ? "Commenter ce passage" : "Remarque générale"}</DialogTitle>
             <DialogDescription>
               {draft?.quote ? (
-                <span className="line-clamp-3 border-l-2 pl-3 font-serif italic">
-                  {draft.quote}
-                </span>
+                <span className="line-clamp-3 italic">{quoted(draft.quote)}</span>
               ) : (
-                "Une remarque générale sur ce chapitre."
+                "Votre remarque porte sur l'ensemble du chapitre."
               )}
             </DialogDescription>
           </DialogHeader>
@@ -76,7 +75,7 @@ export function CommentDialog({ token, draft, onClose }: Props) {
                 required
               />
             </Field>
-            <Field data-invalid={addComment.isError}>
+            <Field>
               <FieldLabel htmlFor="comment-body">Commentaire</FieldLabel>
               <Textarea
                 id="comment-body"
@@ -86,7 +85,7 @@ export function CommentDialog({ token, draft, onClose }: Props) {
                 required
                 autoFocus
               />
-              {addComment.error && <FieldError>{addComment.error.message}</FieldError>}
+              <FieldError>{addComment.error?.message}</FieldError>
             </Field>
           </FieldGroup>
           <DialogFooter>
@@ -95,7 +94,7 @@ export function CommentDialog({ token, draft, onClose }: Props) {
             </Button>
             <Button type="submit" disabled={addComment.isPending}>
               {addComment.isPending && <Spinner data-icon="inline-start" />}
-              Publier
+              Envoyer à l'auteur
             </Button>
           </DialogFooter>
         </form>
