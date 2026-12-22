@@ -37,6 +37,27 @@ describe("API Writea", () => {
     expect((await body<Chapter>(saved)).wordCount).toBe(4);
   });
 
+  it("réordonne les chapitres sans changer leur date de modification", async () => {
+    const session = await signUp("autrice-ordre@exemple.fr");
+    const work = await createWork(session);
+    await call(`/api/works/${work.id}/chapters`, { method: "POST", session, json: {} });
+    const read = async () =>
+      body<{ chapters: { id: string; updatedAt: string }[] }>(
+        await call(`/api/works/${work.id}`, { session }),
+      );
+    const before = (await read()).chapters;
+
+    const reordered = await call(`/api/works/${work.id}/chapters/order`, {
+      method: "PUT",
+      session,
+      json: { chapterIds: before.map((chapter) => chapter.id).reverse() },
+    });
+
+    expect(reordered.status).toBe(204);
+    const dates = (list: typeof before) => list.map(({ id, updatedAt }) => ({ id, updatedAt }));
+    expect(dates((await read()).chapters)).toEqual(dates(before.toReversed()));
+  });
+
   it("isole les œuvres de chaque utilisateur", async () => {
     const owner = await signUp("autrice-2@exemple.fr");
     const intruder = await signUp("intrus@exemple.fr");

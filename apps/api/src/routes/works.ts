@@ -100,7 +100,10 @@ export const worksRoutes = new Hono<AuthedEnv>()
       throw new HTTPException(400, { message: "Ordre des chapitres invalide" });
     }
     const [first, ...rest] = chapterIds.map((id, position) =>
-      c.var.db.update(chapters).set({ position }).where(eq(chapters.id, id)),
+      c.var.db
+        .update(chapters)
+        .set({ position, updatedAt: sql`${chapters.updatedAt}` })
+        .where(eq(chapters.id, id)),
     );
     if (first) await c.var.db.batch([first, ...rest]);
     return c.body(null, 204);
